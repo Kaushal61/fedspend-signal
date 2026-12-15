@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
-          pip install --quiet requests pillow
+          pip install --quiet requests pillow cryptography
 
       - name: Run FedSpend Signal Engine
         env:
@@ -37,8 +37,31 @@ jobs:
           git config user.email "bot@fedspendsignal.local"
           git add docs/
           if git diff --staged --quiet; then
-            echo "No new changes to commit."
+            echo "No new archive changes."
           else
             git commit -m "Signal update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
+
+      - name: Auto-post latest signal to X
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+        run: python engine.py --post-x
+
+      - name: Save X post status and token state
+        if: always()
+        run: |
+          git config user.name "FedSpend Signal Bot"
+          git config user.email "bot@fedspendsignal.local"
+          git add docs/data.json
+          [ -d .state ] && git add .state/
+          if git diff --staged --quiet; then
+            echo "No state changes to save."
+          else
+            git commit -m "Update X post and token state"
             git push
           fi
