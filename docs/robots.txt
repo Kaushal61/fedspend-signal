@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kaushal61.github.io/fedspend-signal/sitemap.xml
