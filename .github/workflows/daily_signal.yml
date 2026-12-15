@@ -2,7 +2,7 @@ name: FedSpend Daily Signal Engine
 
 on:
   schedule:
-    - cron: "0 13 * * *"
+    - cron: "23 14 * * *"
   workflow_dispatch:
 
 permissions:
