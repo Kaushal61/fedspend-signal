@@ -8,6 +8,9 @@ import requests
 from PIL import Image, ImageDraw, ImageFont
 
 USASPENDING_URL = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
+NEWSLETTER_URL = "https://fedspendsignal.beehiiv.com/"
+SUBSCRIBE_URL = "https://fedspendsignal.beehiiv.com/subscribe"
+
 DOCS_DIR = "docs"
 CARDS_DIR = os.path.join(DOCS_DIR, "cards")
 SIGNALS_DIR = os.path.join(DOCS_DIR, "signals")
@@ -36,6 +39,8 @@ TECH_KEYWORDS = [
     "missile",
     "radar",
     "electronic warfare",
+    "sensor",
+    "software",
 ]
 
 TARGET_AGENCIES = [
@@ -87,6 +92,13 @@ def format_usd(amount):
     return f"${val:,.0f}"
 
 
+def parse_date(date_str):
+    try:
+        return datetime.date.fromisoformat(str(date_str).strip()[:10])
+    except Exception:
+        return None
+
+
 def load_archive():
     if os.path.exists(DATA_FILE):
         with open(DATA_FILE, "r", encoding="utf-8") as f:
@@ -94,9 +106,33 @@ def load_archive():
     return []
 
 
-def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None, limit=50):
+def purge_legacy_entries(archive):
+    cutoff = datetime.date.today() - datetime.timedelta(days=365)
+    kept = []
+    for item in archive:
+        dt = parse_date(item.get("start_date", ""))
+        if dt and dt >= cutoff:
+            kept.append(item)
+        else:
+            slug = item.get("slug", "")
+            print(f"Purging legacy contract {item.get('award_id')} (date: {item.get('start_date')})")
+            if slug:
+                for p in [
+                    os.path.join(CARDS_DIR, f"{slug}.png"),
+                    os.path.join(SIGNALS_DIR, f"{slug}.html"),
+                ]:
+                    if os.path.exists(p):
+                        os.remove(p)
+    return kept
+
+
+def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None, limit=100, new_awards_only=True):
+    tp = {"start_date": start_date, "end_date": end_date}
+    if new_awards_only:
+        tp["date_type"] = "new_awards_only"
+
     filters = {
-        "time_period": [{"start_date": start_date, "end_date": end_date}],
+        "time_period": [tp],
         "award_type_codes": ["A", "B", "C", "D"],
         "award_amounts": [{"lower_bound": min_amount}],
         "agencies": TARGET_AGENCIES,
@@ -117,14 +153,19 @@ def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None,
         "filters": filters,
         "limit": limit,
         "page": 1,
-        "sort": "Award Amount",
+        "sort": "Start Date",
         "order": "desc",
     }
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "FedSpendSignalEngine/1.0",
+        "User-Agent": "FedSpendSignalEngine/2.0",
     }
     resp = requests.post(USASPENDING_URL, json=payload, headers=headers, timeout=45)
+    if resp.status_code >= 400 and new_awards_only:
+        print(f"new_awards_only returned HTTP {resp.status_code}; retrying standard date filter...")
+        return query_usaspending(
+            start_date, end_date, min_amount=min_amount, keywords=keywords, limit=limit, new_awards_only=False
+        )
     resp.raise_for_status()
     return resp.json().get("results", [])
 
@@ -132,41 +173,55 @@ def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None,
 def fetch_candidates(seen_ids):
     today = datetime.date.today()
     end_str = today.isoformat()
-    start_str = (today - datetime.timedelta(days=30)).isoformat()
+    max_future = today + datetime.timedelta(days=45)
+    batch_ids = set()
+    candidates = []
 
-    rows = query_usaspending(start_str, end_str, min_amount=1_000_000, keywords=TECH_KEYWORDS, limit=60)
-
-    def clean_rows(raw_rows):
-        out = []
-        batch_ids = set()
+    def add_clean_rows(raw_rows, cutoff_dt, priority):
+        added = 0
         for r in raw_rows:
             award_id = str(r.get("Award ID") or "").strip()
             desc = str(r.get("Description") or "").strip()
             amount = float(r.get("Award Amount") or 0)
+            s_dt = parse_date(r.get("Start Date", ""))
             if not award_id or award_id in seen_ids or award_id in batch_ids:
+                continue
+            if not s_dt or s_dt < cutoff_dt or s_dt > max_future:
                 continue
             if amount < 1_000_000 or len(desc) < 20:
                 continue
             batch_ids.add(award_id)
-            out.append({
+            candidates.append({
                 "award_id": award_id,
                 "recipient": str(r.get("Recipient Name") or "UNDISCLOSED CONTRACTOR").strip(),
                 "amount": amount,
                 "agency": str(r.get("Awarding Agency") or "U.S. Government").strip(),
                 "sub_agency": str(r.get("Awarding Sub Agency") or "").strip(),
-                "start_date": str(r.get("Start Date") or end_str).strip(),
+                "start_date": s_dt.isoformat(),
                 "description": desc,
                 "internal_id": str(r.get("generated_internal_id") or "").strip(),
+                "priority": priority,
             })
-        return out
+            added += 1
+        return added
 
-    candidates = clean_rows(rows)
-    if len(candidates) < 5:
-        print("Few keyword matches; running broad Defence/Space fallback query...")
-        broad_rows = query_usaspending(start_str, end_str, min_amount=5_000_000, keywords=None, limit=60)
-        candidates.extend(clean_rows(broad_rows))
+    for window_days in (45, 90, 180):
+        cutoff_dt = today - datetime.timedelta(days=window_days)
+        start_str = cutoff_dt.isoformat()
+        print(f"Querying newly signed contracts from {start_str} to {end_str}...")
 
-    return candidates[:25]
+        kw_rows = query_usaspending(start_str, end_str, min_amount=1_000_000, keywords=TECH_KEYWORDS, limit=100)
+        add_clean_rows(kw_rows, cutoff_dt, priority=2)
+
+        if len(candidates) < 6:
+            broad_rows = query_usaspending(start_str, end_str, min_amount=2_000_000, keywords=None, limit=100)
+            add_clean_rows(broad_rows, cutoff_dt, priority=1)
+
+        if len(candidates) >= 6:
+            break
+
+    candidates.sort(key=lambda x: (x["priority"], x["start_date"], x["amount"]), reverse=True)
+    return candidates[:30]
 
 
 def pick_signal_with_gemini(candidates):
@@ -181,17 +236,18 @@ def pick_signal_with_gemini(candidates):
             "amount_usd": format_usd(c["amount"]),
             "agency": c["sub_agency"] or c["agency"],
             "recipient": c["recipient"],
-            "date": c["start_date"],
-            "description": c["description"][:350],
+            "signed_date": c["start_date"],
+            "description": c["description"][:380],
         })
 
     prompt = f"""You are the Lead Investigative Editor for FedSpend Signal, a sharp US Defense, AI, Space & Cyber intelligence tracker.
-Analyze these real US federal contracts and pick the SINGLE #1 most unusual, high-tech, strategic, or surprising contract.
+Analyze these newly-signed real US federal contracts and pick the SINGLE #1 most unusual, high-tech, strategic, or surprising contract.
 
 STRICT FILTERING RULES:
-- REJECT boring routine contracts: building repair, catering, fuel delivery, routine IT helpdesk, health insurance admin, office supplies, generic construction.
-- PREFER: AI/ML systems, autonomous drones/robotics, space/satellite tech, cyber warfare,DARPA/R&D, hypersonics, stealth startups, unusual defense tech.
-- NEVER invent numbers or facts not supported by the contract data.
+- REJECT routine/boring contracts: building maintenance, roof repair, catering, fuel delivery, routine IT helpdesk, generic office furniture, health insurance admin, janitorial services, paving/construction.
+- PREFER: AI/ML systems, autonomous drones/robotics, space/satellite tech, cyber warfare, DARPA/R&D, hypersonics, missiles, radar, stealth startups, high-leverage defense/space tech.
+- PREFER newer signed_date when signal quality is similar.
+- NEVER invent numbers, timelines, or claims not supported by the contract data.
 
 CONTRACTS JSON:
 {json.dumps(compact_list, indent=2)}
@@ -200,18 +256,18 @@ Return ONLY valid JSON with these exact keys:
 {{
   "selected_idx": 0,
   "category": "2-3 UPPERCASE WORDS e.g. PENTAGON / AI or SPACE / CYBER",
-  "headline": "Sharp, punchy headline under 78 characters. No clickbait emojis.",
+  "headline": "Sharp, punchy headline under 78 characters. No emojis or hype.",
   "what_it_buys": "Plain English explanation of what the US government is paying for (max 135 chars).",
-  "why_it_matters": "Sharp strategic or market takeaway on why analysts should watch this (max 135 chars).",
+  "why_it_matters": "Sharp strategic or defense-market takeaway on why analysts should watch this (max 135 chars).",
   "signal_score": 88,
-  "x_post": "Crisp 3-line X/Twitter alert under 230 chars with exact dollar amount and company name."
+  "x_post": "Crisp 3-line OSINT-style X post under 215 chars with exact dollar amount, agency, company, and what it buys. No hashtag spam."
 }}
 """
 
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.3,
+            "temperature": 0.25,
             "responseMimeType": "application/json",
         },
     }
@@ -263,13 +319,10 @@ def wrap_text(draw, text, font, max_width, max_lines):
             if len(lines) == max_lines - 1:
                 break
     if current and len(lines) < max_lines:
-        # Append remaining words truncated if needed
         idx_used = sum(len(l.split()) for l in lines)
         rem = " ".join(words[idx_used:])
-        while rem and (draw.textbbox((0, 0), rem, font=font)[2] > max_width):
+        while len(rem) > 4 and (draw.textbbox((0, 0), rem, font=font)[2] > max_width):
             rem = rem[:-4].rstrip() + "..."
-            if len(rem) <= 4:
-                break
         lines.append(rem)
     return lines
 
@@ -279,13 +332,11 @@ def generate_card(signal, out_path):
     img = Image.new("RGB", (W, H), "#070B12")
     draw = ImageDraw.Draw(img)
 
-    # Subtle tactical grid
     for x in range(0, W, 48):
         draw.line([(x, 0), (x, H)], fill="#0C1424", width=1)
     for y in range(0, H, 48):
         draw.line([(0, y), (W, y)], fill="#0C1424", width=1)
 
-    # Top emerald bar
     draw.rectangle([(0, 0), (W, 7)], fill="#10B981")
 
     bold_fonts = [
@@ -307,13 +358,11 @@ def generate_card(signal, out_path):
     f_meta_val = load_font(bold_fonts, 22)
     f_head = load_font(bold_fonts, 33)
     f_body = load_font(reg_fonts, 21)
-    f_foot = load_font(mono_fonts, 16)
+    f_foot = load_font(mono_fonts, 15)
 
-    # Header bar
     draw.ellipse([(48, 34), (62, 48)], fill="#10B981")
     draw.text((74, 30), "FEDSPEND SIGNAL  //  DECLASSIFIED RECEIPT", font=f_tag, fill="#94A3B8")
 
-    # Right category + score badge
     badge_text = f"{ascii_clean(signal['category']).upper()}  |  SIGNAL {signal['signal_score']}/100"
     bw = draw.textbbox((0, 0), badge_text, font=f_tag)[2]
     bx = W - bw - 74
@@ -322,7 +371,6 @@ def generate_card(signal, out_path):
 
     draw.line([(48, 76), (W - 48, 76)], fill="#1E293B", width=1)
 
-    # Hero Dollar & Entity block
     amount_str = format_usd(signal["amount"])
     draw.text((48, 98), amount_str, font=f_amount, fill="#10B981")
 
@@ -339,7 +387,6 @@ def generate_card(signal, out_path):
     ag_lines = wrap_text(draw, ag_text, f_meta_val, max_meta_w, 1)
     draw.text((meta_x, 176), ag_lines[0] if ag_lines else "U.S. GOVERNMENT", font=f_meta_val, fill="#38BDF8")
 
-    # Headline
     draw.line([(48, 222), (W - 48, 222)], fill="#1E293B", width=1)
     head_lines = wrap_text(draw, signal["headline"], f_head, W - 96, 2)
     y_cursor = 244
@@ -347,7 +394,6 @@ def generate_card(signal, out_path):
         draw.text((48, y_cursor), line, font=f_head, fill="#FFFFFF")
         y_cursor += 44
 
-    # Intelligence Breakdown Boxes
     box_top = 356
     draw.rounded_rectangle([(48, box_top), (W - 48, box_top + 104)], radius=10, fill="#0D1525", outline="#1E293B", width=1)
     draw.text((68, box_top + 14), "WHAT IT BUYS", font=f_meta_lbl, fill="#10B981")
@@ -366,14 +412,13 @@ def generate_card(signal, out_path):
         draw.text((68, wy), line, font=f_body, fill="#CBD5E1")
         wy += 28
 
-    # Receipt Footer
     draw.rectangle([(0, 608), (W, H)], fill="#0B111E")
     draw.line([(0, 608), (W, 608)], fill="#1E293B", width=1)
-    foot_left = f"AWARD ID: {ascii_clean(signal['award_id'])}"
-    foot_right = f"DATE: {ascii_clean(signal['start_date'])}  |  SOURCE: USASPENDING.GOV"
-    draw.text((48, 632), foot_left, font=f_foot, fill="#94A3B8")
+    foot_left = f"AWARD ID: {ascii_clean(signal['award_id'])}  |  SIGNED: {ascii_clean(signal['start_date'])}"
+    foot_right = "USASPENDING.GOV  |  FEDSPENDSIGNAL.BEEHIIV.COM"
+    draw.text((48, 633), foot_left, font=f_foot, fill="#94A3B8")
     fr_w = draw.textbbox((0, 0), foot_right, font=f_foot)[2]
-    draw.text((W - fr_w - 48, 632), foot_right, font=f_foot, fill="#64748B")
+    draw.text((W - fr_w - 48, 633), foot_right, font=f_foot, fill="#34D399")
 
     img.save(out_path, "PNG", optimize=True)
 
@@ -384,47 +429,173 @@ def official_award_url(signal):
     return "https://www.usaspending.gov/search"
 
 
+BASE_CSS = """
+:root { --bg:#070b12; --card:#0d1525; --border:#1e293b; --accent:#10b981; --amber:#f59e0b; --text:#f8fafc; --muted:#94a3b8; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.55; padding:20px 16px 60px; }
+.wrap { max-width:980px; margin:0 auto; }
+header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:24px; }
+.brand { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:800; font-size:1.12rem; letter-spacing:0.06em; color:var(--text); text-decoration:none; }
+.brand span { color:var(--accent); }
+.nav { display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
+.nav a { color:var(--muted); text-decoration:none; font-size:0.86rem; font-family:ui-monospace,monospace; }
+.nav a:hover { color:var(--accent); }
+.nav a.nav-cta { background:var(--accent); color:#04110b; font-weight:700; padding:7px 12px; border-radius:7px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:22px; }
+.stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+.stat-lbl { font-size:0.75rem; color:var(--muted); font-family:ui-monospace,monospace; text-transform:uppercase; }
+.stat-val { font-size:1.45rem; font-weight:800; color:var(--accent); font-family:ui-monospace,monospace; margin-top:4px; }
+.funnel { background:linear-gradient(135deg,#0c1c28 0%,#0d1525 100%); border:1px solid #10b981; border-radius:12px; padding:20px; margin-bottom:26px; }
+.funnel-kicker { font-family:ui-monospace,monospace; font-size:0.75rem; color:#34d399; letter-spacing:0.08em; margin-bottom:6px; }
+.funnel h2, .funnel h3 { font-size:1.2rem; margin-bottom:6px; color:#ffffff; }
+.funnel p { font-size:0.92rem; color:#cbd5e1; margin-bottom:14px; }
+.sub-form { display:flex; gap:10px; flex-wrap:wrap; }
+.sub-form input { flex:1; min-width:210px; background:#070b12; border:1px solid var(--border); color:#ffffff; padding:11px 14px; border-radius:8px; font-size:0.95rem; }
+.sub-form button { background:var(--accent); color:#04110b; border:none; padding:11px 18px; border-radius:8px; font-weight:800; font-family:ui-monospace,monospace; cursor:pointer; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:22px; }
+.card img { width:100%; display:block; border-bottom:1px solid var(--border); }
+.card-body { padding:18px 20px; }
+.pill { display:inline-block; font-family:ui-monospace,monospace; font-size:0.75rem; color:#34d399; background:#0f1d2e; border:1px solid #10b981; padding:3px 9px; border-radius:6px; margin-bottom:10px; }
+h1, h2 { font-size:1.35rem; line-height:1.3; margin-bottom:10px; }
+h2 a { color:var(--text); text-decoration:none; }
+h2 a:hover { color:var(--accent); }
+.meta { font-family:ui-monospace,monospace; font-size:0.82rem; color:var(--muted); margin-bottom:12px; }
+.box { background:#09101d; border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-top:10px; font-size:0.95rem; color:#cbd5e1; }
+.box strong { display:block; font-family:ui-monospace,monospace; font-size:0.75rem; margin-bottom:4px; color:var(--accent); }
+.box.amber strong { color:var(--amber); }
+.actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+.btn { display:inline-block; padding:9px 14px; border-radius:8px; font-size:0.86rem; font-weight:600; text-decoration:none; font-family:ui-monospace,monospace; cursor:pointer; border:none; }
+.btn-primary { background:var(--accent); color:#04110b; }
+.btn-ghost { border:1px solid var(--border); color:var(--text); background:transparent; }
+pre.copy-box { white-space:pre-wrap; word-break:break-word; background:#070b12; border:1px solid var(--border); border-radius:8px; padding:14px; font-family:ui-monospace,monospace; font-size:0.85rem; color:#e2e8f0; margin-top:10px; }
+footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; text-align:center; }
+"""
+
+
+def newsletter_funnel_html():
+    return f"""
+    <section class="funnel">
+      <div class="funnel-kicker">● FREE WEEKLY INTELLIGENCE BRIEF</div>
+      <h3>Get the 5 Wildest Pentagon, NASA &amp; AI Contracts Every Sunday</h3>
+      <p>Zero fluff. Verified U.S. Treasury receipts ($1M+ defense, space &amp; cyber awards) distilled into a 2-minute Sunday brief.</p>
+      <form class="sub-form" action="{SUBSCRIBE_URL}" method="GET" target="_blank" rel="noopener">
+        <input type="email" name="email" placeholder="Enter your email address..." required />
+        <button type="submit">SUBSCRIBE FREE →</button>
+      </form>
+    </section>
+    """
+
+
+def build_digest_page(signals, base_url):
+    top5 = sorted(signals[:14], key=lambda x: (x.get("signal_score", 0), x.get("amount", 0)), reverse=True)[:5]
+    latest = signals[0] if signals else None
+
+    latest_link = f"{base_url}/signals/{latest['slug']}.html" if (latest and base_url) else NEWSLETTER_URL
+    x_copy = ""
+    if latest:
+        base_x = latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
+        x_copy = f"{base_x}\n\nReceipt & official record: {latest_link}"
+
+    today_label = datetime.date.today().strftime("%b %d, %Y")
+    nl_lines = [
+        f"FEDSPEND SIGNAL — SUNDAY BRIEF ({today_label})",
+        "The highest-signal U.S. Defense, Space & AI contracts surfaced directly from U.S. Treasury records.",
+        "",
+    ]
+    for rank, s in enumerate(top5, 1):
+        link = f"{base_url}/signals/{s['slug']}.html" if base_url else official_award_url(s)
+        nl_lines.extend([
+            f"{rank}. [{s['category']}] {format_usd(s['amount'])} — {s['headline']}",
+            f"   Contractor: {s['recipient']} | Agency: {s['sub_agency'] or s['agency']} | Signed: {s['start_date']}",
+            f"   What it buys: {s['what_it_buys']}",
+            f"   Why it matters: {s['why_it_matters']}",
+            f"   Receipt: {link}",
+            "",
+        ])
+    nl_lines.append(f"Full live radar archive: {base_url or NEWSLETTER_URL}")
+    nl_copy = "\n".join(nl_lines)
+
+    copy_js = """
+    function copyBox(id, btn) {
+      var text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(function() {
+        var old = btn.innerText;
+        btn.innerText = "COPIED!";
+        setTimeout(function() { btn.innerText = old; }, 1800);
+      });
+    }
+    """
+
+    top_cards = []
+    for rank, s in enumerate(top5, 1):
+        top_cards.append(f"""
+        <article class="card">
+          <div class="card-body">
+            <div class="pill">#{rank} · {html.escape(s['category'])} · SIGNAL {s['signal_score']}/100</div>
+            <h2><a href="signals/{s['slug']}.html">{format_usd(s['amount'])} — {html.escape(s['headline'])}</a></h2>
+            <div class="meta">{html.escape(s['recipient'])} · {html.escape(s['sub_agency'] or s['agency'])} · SIGNED {html.escape(s['start_date'])}</div>
+            <div class="box"><strong>WHAT IT BUYS</strong>{html.escape(s['what_it_buys'])}</div>
+            <div class="box amber"><strong>WHY IT MATTERS</strong>{html.escape(s['why_it_matters'])}</div>
+          </div>
+        </article>""")
+
+    digest_html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weekly Digest — FedSpend Signal</title>
+  <style>{BASE_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html"><span>●</span> FEDSPEND SIGNAL</a>
+      <nav class="nav">
+        <a href="index.html">LIVE RADAR</a>
+        <a href="rss.xml">RSS</a>
+        <a class="nav-cta" href="{NEWSLETTER_URL}" target="_blank" rel="noopener">SUBSCRIBE FREE</a>
+      </nav>
+    </header>
+    <h1>Top Contracts — Ready Weekly Brief</h1>
+    <p class="meta">Auto-compiled from the latest verified U.S. Treasury signals.</p>
+    {newsletter_funnel_html()}
+    {''.join(top_cards)}
+    <section class="card">
+      <div class="card-body">
+        <div class="pill">1-TAP PUBLISHING KIT</div>
+        <h2>Ready-to-Post Copy (X &amp; Beehiiv)</h2>
+        <div class="box">
+          <strong>LATEST X / SOCIAL ALERT</strong>
+          <pre id="x-copy" class="copy-box">{html.escape(x_copy)}</pre>
+          <div class="actions"><button class="btn btn-primary" onclick="copyBox('x-copy', this)">COPY X POST</button></div>
+        </div>
+        <div class="box amber">
+          <strong>SUNDAY BEEHIIV EDITION (TOP 5)</strong>
+          <pre id="nl-copy" class="copy-box">{html.escape(nl_copy)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('nl-copy', this)">COPY WEEKLY EDITION</button>
+            <a class="btn btn-ghost" href="https://app.beehiiv.com/" target="_blank" rel="noopener">OPEN BEEHIIV ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer>FedSpend Signal · Public Domain U.S. Treasury Intelligence</footer>
+  </div>
+  <script>{copy_js}</script>
+</body>
+</html>"""
+    with open(os.path.join(DOCS_DIR, "digest.html"), "w", encoding="utf-8") as f:
+        f.write(digest_html)
+
+
 def build_site(signals):
     base_url = get_base_url()
     os.makedirs(SIGNALS_DIR, exist_ok=True)
 
-    # Disable Jekyll on GitHub Pages
     with open(os.path.join(DOCS_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
         f.write("")
 
-    base_css = """
-    :root { --bg:#070b12; --card:#0d1525; --border:#1e293b; --accent:#10b981; --amber:#f59e0b; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.55; padding:20px 16px 60px; }
-    .wrap { max-width:980px; margin:0 auto; }
-    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:18px; border-bottom:1px solid var(--border); margin-bottom:26px; }
-    .brand { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:800; font-size:1.15rem; letter-spacing:0.06em; color:var(--text); text-decoration:none; }
-    .brand span { color:var(--accent); }
-    .nav a { color:var(--muted); text-decoration:none; font-size:0.9rem; margin-left:16px; font-family:ui-monospace,monospace; }
-    .nav a:hover { color:var(--accent); }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:28px; }
-    .stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
-    .stat-lbl { font-size:0.75rem; color:var(--muted); font-family:ui-monospace,monospace; text-transform:uppercase; }
-    .stat-val { font-size:1.5rem; font-weight:800; color:var(--accent); font-family:ui-monospace,monospace; margin-top:4px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:22px; }
-    .card img { width:100%; display:block; border-bottom:1px solid var(--border); }
-    .card-body { padding:18px 20px; }
-    .pill { display:inline-block; font-family:ui-monospace,monospace; font-size:0.75rem; color:#34d399; background:#0f1d2e; border:1px solid #10b981; padding:3px 9px; border-radius:6px; margin-bottom:10px; }
-    h1, h2 { font-size:1.35rem; line-height:1.3; margin-bottom:10px; }
-    h2 a { color:var(--text); text-decoration:none; }
-    h2 a:hover { color:var(--accent); }
-    .meta { font-family:ui-monospace,monospace; font-size:0.82rem; color:var(--muted); margin-bottom:12px; }
-    .box { background:#09101d; border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin-top:10px; font-size:0.95rem; color:#cbd5e1; }
-    .box strong { display:block; font-family:ui-monospace,monospace; font-size:0.75rem; margin-bottom:4px; color:var(--accent); }
-    .box.amber strong { color:var(--amber); }
-    .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
-    .btn { display:inline-block; padding:9px 14px; border-radius:8px; font-size:0.86rem; font-weight:600; text-decoration:none; font-family:ui-monospace,monospace; }
-    .btn-primary { background:var(--accent); color:#04110b; }
-    .btn-ghost { border:1px solid var(--border); color:var(--text); }
-    footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; text-align:center; }
-    """
-
-    # Individual SEO pages
     for s in signals:
         slug = s["slug"]
         title = html.escape(f"{format_usd(s['amount'])} — {s['headline']} | FedSpend Signal")
@@ -443,7 +614,7 @@ def build_site(signals):
   <meta property="og:description" content="{desc}" />
   <meta property="og:image" content="{og_img}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <style>{base_css}</style>
+  <style>{BASE_CSS}</style>
 </head>
 <body>
   <div class="wrap">
@@ -451,7 +622,9 @@ def build_site(signals):
       <a class="brand" href="../index.html"><span>●</span> FEDSPEND SIGNAL</a>
       <nav class="nav">
         <a href="../index.html">ARCHIVE</a>
+        <a href="../digest.html">WEEKLY DIGEST</a>
         <a href="../rss.xml">RSS</a>
+        <a class="nav-cta" href="{NEWSLETTER_URL}" target="_blank" rel="noopener">SUBSCRIBE FREE</a>
       </nav>
     </header>
     <article class="card">
@@ -459,7 +632,7 @@ def build_site(signals):
       <div class="card-body">
         <div class="pill">{html.escape(s['category'])} · SIGNAL {s['signal_score']}/100</div>
         <h1>{html.escape(s['headline'])}</h1>
-        <div class="meta">AMOUNT: {format_usd(s['amount'])} · RECIPIENT: {html.escape(s['recipient'])} · AGENCY: {html.escape(s['sub_agency'] or s['agency'])} · AWARD ID: {html.escape(s['award_id'])}</div>
+        <div class="meta">AMOUNT: {format_usd(s['amount'])} · RECIPIENT: {html.escape(s['recipient'])} · AGENCY: {html.escape(s['sub_agency'] or s['agency'])} · SIGNED: {html.escape(s['start_date'])} · AWARD ID: {html.escape(s['award_id'])}</div>
         <div class="box"><strong>WHAT IT BUYS</strong>{html.escape(s['what_it_buys'])}</div>
         <div class="box amber"><strong>WHY IT MATTERS</strong>{html.escape(s['why_it_matters'])}</div>
         <div class="box"><strong>RAW U.S. TREASURY DESCRIPTION</strong>{html.escape(s['description'])}</div>
@@ -469,6 +642,7 @@ def build_site(signals):
         </div>
       </div>
     </article>
+    {newsletter_funnel_html()}
     <footer>Automated public-domain intelligence sourced directly from U.S. Treasury api.usaspending.gov.</footer>
   </div>
 </body>
@@ -476,7 +650,6 @@ def build_site(signals):
         with open(os.path.join(SIGNALS_DIR, f"{slug}.html"), "w", encoding="utf-8") as f:
             f.write(page_html)
 
-    # Index Page
     total_usd = sum(float(s.get("amount", 0)) for s in signals)
     cards_html = []
     for s in signals:
@@ -487,7 +660,7 @@ def build_site(signals):
           <div class="card-body">
             <div class="pill">{html.escape(s['category'])} · SIGNAL {s['signal_score']}/100</div>
             <h2><a href="signals/{slug}.html">{html.escape(s['headline'])}</a></h2>
-            <div class="meta">{format_usd(s['amount'])} · {html.escape(s['recipient'])} · {html.escape(s['start_date'])}</div>
+            <div class="meta">{format_usd(s['amount'])} · {html.escape(s['recipient'])} · SIGNED {html.escape(s['start_date'])}</div>
             <div class="box"><strong>WHAT IT BUYS</strong>{html.escape(s['what_it_buys'])}</div>
             <div class="actions">
               <a class="btn btn-primary" href="signals/{slug}.html">OPEN RECEIPT DOSSIER</a>
@@ -501,25 +674,28 @@ def build_site(signals):
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>FedSpend Signal — Daily U.S. Defense, Space & AI Contract Radar</title>
-  <meta name="description" content="Automated daily radar surfacing the highest-signal Pentagon, DARPA, NASA, and AI federal contracts directly from U.S. Treasury data." />
+  <title>FedSpend Signal — Daily U.S. Defense, Space &amp; AI Contract Radar</title>
+  <meta name="description" content="Automated daily radar surfacing newly signed Pentagon, DARPA, NASA, and AI federal contracts directly from U.S. Treasury data." />
   <link rel="alternate" type="application/rss+xml" title="FedSpend Signal RSS" href="rss.xml" />
-  <style>{base_css}</style>
+  <style>{BASE_CSS}</style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <a class="brand" href="index.html"><span>●</span> FEDSPEND SIGNAL</a>
       <nav class="nav">
-        <a href="rss.xml">RSS FEED</a>
-        <a href="data.json">JSON API</a>
+        <a href="digest.html">WEEKLY DIGEST</a>
+        <a href="rss.xml">RSS</a>
+        <a href="data.json">JSON</a>
+        <a class="nav-cta" href="{NEWSLETTER_URL}" target="_blank" rel="noopener">SUBSCRIBE FREE</a>
       </nav>
     </header>
     <section class="stats">
       <div class="stat"><div class="stat-lbl">SIGNALS LOGGED</div><div class="stat-val">{len(signals)}</div></div>
       <div class="stat"><div class="stat-lbl">CONTRACTS SURFACED</div><div class="stat-val">{format_usd(total_usd)}</div></div>
-      <div class="stat"><div class="stat-lbl">DATA SOURCE</div><div class="stat-val" style="font-size:1.1rem;padding-top:6px;">USASPENDING.GOV</div></div>
+      <div class="stat"><div class="stat-lbl">DATA SOURCE</div><div class="stat-val" style="font-size:1.05rem;padding-top:6px;">USASPENDING.GOV</div></div>
     </section>
+    {newsletter_funnel_html()}
     {''.join(cards_html)}
     <footer>Autonomous Follow-The-Money Signal Engine · Public Domain U.S. Treasury Data</footer>
   </div>
@@ -529,7 +705,8 @@ def build_site(signals):
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
 
-    # RSS Feed
+    build_digest_page(signals, base_url)
+
     rss_items = []
     for s in signals[:20]:
         link = f"{base_url}/signals/{s['slug']}.html" if base_url else f"signals/{s['slug']}.html"
@@ -544,7 +721,7 @@ def build_site(signals):
 <rss version="2.0">
   <channel>
     <title>FedSpend Signal</title>
-    <link>{html.escape(base_url or 'https://github.com')}</link>
+    <link>{html.escape(base_url or NEWSLETTER_URL)}</link>
     <description>Daily high-signal U.S. Defense, Space, Cyber, and AI federal contracts.</description>
 {''.join(rss_items)}
   </channel>
@@ -552,12 +729,19 @@ def build_site(signals):
     with open(os.path.join(DOCS_DIR, "rss.xml"), "w", encoding="utf-8") as f:
         f.write(rss_xml)
 
-    # Sitemap
     if base_url:
-        urls = [f"  <url><loc>{base_url}/</loc></url>"]
+        urls = [
+            f"  <url><loc>{base_url}/</loc></url>",
+            f"  <url><loc>{base_url}/digest.html</loc></url>",
+        ]
         for s in signals:
             urls.append(f"  <url><loc>{base_url}/signals/{s['slug']}.html</loc></url>")
-        sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>"
+        sitemap = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(urls)
+            + "\n</urlset>"
+        )
         with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
             f.write(sitemap)
 
@@ -566,16 +750,17 @@ def main():
     os.makedirs(CARDS_DIR, exist_ok=True)
     os.makedirs(SIGNALS_DIR, exist_ok=True)
 
-    archive = load_archive()
+    archive = purge_legacy_entries(load_archive())
     seen_ids = {item["award_id"] for item in archive}
 
-    print("Fetching fresh $1M+ federal contracts from api.usaspending.gov...")
+    print("Fetching fresh newly-signed $1M+ federal contracts from api.usaspending.gov...")
     candidates = fetch_candidates(seen_ids)
     if not candidates:
-        print("No unseen candidates found today.")
+        print("No unseen fresh candidates found today.")
+        build_site(archive)
         sys.exit(0)
 
-    print(f"Found {len(candidates)} unseen contracts. Sending to Gemini investigative filter...")
+    print(f"Found {len(candidates)} fresh unseen contracts. Sending to Gemini investigative filter...")
     ai_pick = pick_signal_with_gemini(candidates)
 
     idx = int(ai_pick.get("selected_idx", 0))
@@ -611,9 +796,9 @@ def main():
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(archive, f, indent=2)
 
-    print("Rebuilding live HTML archive, RSS feed, and sitemap...")
+    print("Rebuilding live HTML archive, weekly digest, RSS feed, and sitemap...")
     build_site(archive)
-    print(f"SUCCESS: Published {signal['award_id']} ({format_usd(signal['amount'])}) -> {signal['headline']}")
+    print(f"SUCCESS: Published {signal['award_id']} ({format_usd(signal['amount'])}, signed {signal['start_date']}) -> {signal['headline']}")
 
 
 if __name__ == "__main__":
