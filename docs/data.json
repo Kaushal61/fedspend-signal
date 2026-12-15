@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80nssc27c0072",
+    "award_id": "80NSSC27C0072",
+    "internal_id": "CONT_AWD_80NSSC27C0072_8000_-NONE-_-NONE-",
+    "recipient": "HONEYBEE ROBOTICS LLC",
+    "amount": 6000000.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-12-07",
+    "description": "SBIR PHASE III - PROMISE MISSION",
+    "category": "SPACE / ROBOTICS",
+    "headline": "Honeybee Robotics Wins $6M NASA SBIR Phase III Promise Mission Contract",
+    "what_it_buys": "$6.0M to Honeybee Robotics for the NASA SBIR Phase III Promise Mission contract.",
+    "why_it_matters": "Phase III SBIR scaling indicates mature space robotics transitioning directly into active flight or mission deployment pipelines.",
+    "signal_score": 92,
+    "x_post": "NASA awards $6.0M SBIR Phase III contract to Honeybee Robotics for the Promise Mission. Advanced space robotics moving from R&D to deployment pipeline.",
+    "x_posted": false,
+    "published_utc": "2026-12-15 15:23 UTC"
+  },
+  {
     "slug": "80hqtr27fa013",
     "award_id": "80HQTR27FA013",
     "internal_id": "CONT_AWD_80HQTR27FA013_8000_80HQTR24DA015_8000",
