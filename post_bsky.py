@@ -80,27 +80,48 @@ def main():
         else:
             print(f"Image upload warning HTTP {u_resp.status_code}: {u_resp.text[:200]}")
 
-    # 3. Build post text (strict <= 300 chars) + clickable link facet
+    # 3. Build post text (strict <= 300 chars) + clickable link & hashtag facets
     base_url = get_base_url()
     signal_url = f"{base_url}/signals/{latest['slug']}.html" if base_url else NEWSLETTER_URL
+    blob_txt = f"{latest.get('category', '')} {latest.get('agency', '')} {latest.get('headline', '')}".lower()
+    words = blob_txt.replace("/", " ").split()
+    if any(k in blob_txt for k in ("space", "nasa", "satellite", "orbit")):
+        tags = ["Space", "DefenseTech", "OSINT"]
+    elif any(k in blob_txt for k in ("cyber", "electronic warfare")):
+        tags = ["Cybersecurity", "DefenseTech", "OSINT"]
+    elif "ai" in words or any(k in blob_txt for k in ("autonomous", "drone", "robot")):
+        tags = ["AI", "DefenseTech", "OSINT"]
+    else:
+        tags = ["DefenseTech", "OSINT", "GovTech"]
+
     link_prefix = "\n\nReceipt: "
-    max_body = 295 - len(link_prefix) - len(signal_url)
+    tag_str = "\n\n" + " ".join(f"#{t}" for t in tags)
+    max_body = max(60, 295 - len(link_prefix) - len(signal_url) - len(tag_str))
     body = (latest.get("x_post") or latest["headline"]).strip()
     if len(body) > max_body:
         body = body[: max_body - 3].rstrip() + "..."
 
-    post_text = f"{body}{link_prefix}{signal_url}"
+    post_text = f"{body}{link_prefix}{signal_url}{tag_str}"
     start_byte = len((body + link_prefix).encode("utf-8"))
     end_byte = start_byte + len(signal_url.encode("utf-8"))
+    facets = [{
+        "index": {"byteStart": start_byte, "byteEnd": end_byte},
+        "features": [{"$type": "app.bsky.richtext.facet#link", "uri": signal_url}],
+    }]
+    cursor = end_byte + 2
+    for t in tags:
+        t_bytes = len(f"#{t}".encode("utf-8"))
+        facets.append({
+            "index": {"byteStart": cursor, "byteEnd": cursor + t_bytes},
+            "features": [{"$type": "app.bsky.richtext.facet#tag", "tag": t}],
+        })
+        cursor += t_bytes + 1
 
     record = {
         "$type": "app.bsky.feed.post",
         "text": post_text,
         "createdAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-        "facets": [{
-            "index": {"byteStart": start_byte, "byteEnd": end_byte},
-            "features": [{"$type": "app.bsky.richtext.facet#link", "uri": signal_url}],
-        }],
+        "facets": facets,
     }
     if embed:
         record["embed"] = embed
