@@ -1,20 +1,27 @@
+import base64
 import datetime
+import hashlib
 import html
 import json
 import os
 import re
 import sys
+import time
 import requests
+from cryptography.fernet import Fernet
 from PIL import Image, ImageDraw, ImageFont
 
 USASPENDING_URL = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
 NEWSLETTER_URL = "https://fedspendsignal.beehiiv.com/"
 SUBSCRIBE_URL = "https://fedspendsignal.beehiiv.com/subscribe"
+GSC_VERIFICATION = "RO61yxQ0YIZpVJYKlrSABD1hstE3EX-wQx9xTbqR4Tg"
 
 DOCS_DIR = "docs"
 CARDS_DIR = os.path.join(DOCS_DIR, "cards")
 SIGNALS_DIR = os.path.join(DOCS_DIR, "signals")
 DATA_FILE = os.path.join(DOCS_DIR, "data.json")
+STATE_DIR = ".state"
+X_TOKEN_FILE = os.path.join(STATE_DIR, "x_token.enc")
 
 GEMINI_MODELS = [
     "gemini-2.5-flash",
@@ -158,7 +165,7 @@ def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None,
     }
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "FedSpendSignalEngine/2.0",
+        "User-Agent": "FedSpendSignalEngine/3.0",
     }
     resp = requests.post(USASPENDING_URL, json=payload, headers=headers, timeout=45)
     if resp.status_code >= 400 and new_awards_only:
@@ -260,7 +267,7 @@ Return ONLY valid JSON with these exact keys:
   "what_it_buys": "Plain English explanation of what the US government is paying for (max 135 chars).",
   "why_it_matters": "Sharp strategic or defense-market takeaway on why analysts should watch this (max 135 chars).",
   "signal_score": 88,
-  "x_post": "Crisp 3-line OSINT-style X post under 215 chars with exact dollar amount, agency, company, and what it buys. No hashtag spam."
+  "x_post": "Crisp 3-line OSINT-style X post under 210 chars with exact dollar amount, agency, company, and what it buys. No hashtag spam."
 }}
 """
 
@@ -494,7 +501,7 @@ def build_digest_page(signals, base_url):
     x_copy = ""
     if latest:
         base_x = latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
-        x_copy = f"{base_x}\n\nReceipt & official record: {latest_link}"
+        x_copy = f"{base_x}\n\nReceipt: {latest_link}"
 
     today_label = datetime.date.today().strftime("%b %d, %Y")
     nl_lines = [
@@ -610,10 +617,14 @@ def build_site(signals):
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content="{desc}" />
+  <meta property="og:type" content="article" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
   <meta property="og:image" content="{og_img}" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{title}" />
+  <meta name="twitter:description" content="{desc}" />
+  <meta name="twitter:image" content="{og_img}" />
   <style>{BASE_CSS}</style>
 </head>
 <body>
@@ -674,6 +685,7 @@ def build_site(signals):
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="google-site-verification" content="{GSC_VERIFICATION}" />
   <title>FedSpend Signal — Daily U.S. Defense, Space &amp; AI Contract Radar</title>
   <meta name="description" content="Automated daily radar surfacing newly signed Pentagon, DARPA, NASA, and AI federal contracts directly from U.S. Treasury data." />
   <link rel="alternate" type="application/rss+xml" title="FedSpend Signal RSS" href="rss.xml" />
@@ -745,8 +757,139 @@ def build_site(signals):
         with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
             f.write(sitemap)
 
+        robots = f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
+        with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+            f.write(robots)
 
-def main():
+
+def get_fernet(client_secret):
+    key = base64.urlsafe_b64encode(hashlib.sha256(client_secret.encode("utf-8")).digest())
+    return Fernet(key)
+
+
+def load_refresh_token(client_secret):
+    if os.path.exists(X_TOKEN_FILE) and client_secret:
+        try:
+            with open(X_TOKEN_FILE, "rb") as f:
+                enc = f.read().strip()
+            data = json.loads(get_fernet(client_secret).decrypt(enc).decode("utf-8"))
+            rt = data.get("refresh_token", "").strip()
+            if rt:
+                return rt
+        except Exception as e:
+            print(f"Notice: could not read stored refresh token ({e}); falling back to secret.")
+    return os.environ.get("X_REFRESH_TOKEN", "").strip()
+
+
+def save_refresh_token(client_secret, refresh_token):
+    if not client_secret or not refresh_token:
+        return
+    os.makedirs(STATE_DIR, exist_ok=True)
+    payload = json.dumps({"refresh_token": refresh_token}).encode("utf-8")
+    enc = get_fernet(client_secret).encrypt(payload)
+    with open(X_TOKEN_FILE, "wb") as f:
+        f.write(enc)
+
+
+def get_x_access_token():
+    client_id = os.environ.get("X_CLIENT_ID", "").strip()
+    client_secret = os.environ.get("X_CLIENT_SECRET", "").strip()
+    refresh_token = load_refresh_token(client_secret)
+    fallback_access = os.environ.get("X_ACCESS_TOKEN", "").strip()
+
+    if client_id and refresh_token:
+        token_url = "https://api.x.com/2/oauth2/token"
+        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+        attempts = []
+        if client_secret:
+            attempts.append(({"grant_type": "refresh_token", "refresh_token": refresh_token}, (client_id, client_secret)))
+        attempts.append(({"grant_type": "refresh_token", "refresh_token": refresh_token, "client_id": client_id}, None))
+
+        for form_data, auth_pair in attempts:
+            try:
+                resp = requests.post(token_url, data=form_data, headers=headers, auth=auth_pair, timeout=30)
+                if resp.status_code == 200:
+                    tok = resp.json()
+                    new_access = tok.get("access_token", "").strip()
+                    new_refresh = tok.get("refresh_token", "").strip()
+                    if new_refresh:
+                        save_refresh_token(client_secret, new_refresh)
+                        print("X OAuth 2.0 refresh succeeded & encrypted token state updated.")
+                    if new_access:
+                        return new_access
+                else:
+                    print(f"X token refresh attempt HTTP {resp.status_code}: {resp.text[:300]}")
+            except Exception as e:
+                print(f"X token refresh exception: {e}")
+
+    if fallback_access:
+        print("Using fallback X_ACCESS_TOKEN from secret.")
+        return fallback_access
+    return ""
+
+
+def wait_for_live_url(url, max_wait=90):
+    if not url or not url.startswith("http"):
+        return
+    print(f"Waiting for GitHub Pages to serve {url}...")
+    start = time.time()
+    while time.time() - start < max_wait:
+        try:
+            r = requests.get(url, timeout=10)
+            if r.status_code == 200:
+                print("Live signal page is reachable (HTTP 200). Pausing 5s for card crawler...")
+                time.sleep(5)
+                return
+        except Exception:
+            pass
+        time.sleep(8)
+    print("Proceeding to X post after propagation wait.")
+
+
+def post_latest_to_x():
+    archive = load_archive()
+    if not archive:
+        print("Archive empty; skipping X post.")
+        return
+
+    latest = archive[0]
+    if latest.get("x_posted"):
+        print(f"Latest signal {latest['award_id']} already posted to X.")
+        return
+
+    access_token = get_x_access_token()
+    if not access_token:
+        print("X credentials missing or unavailable; skipping X post.")
+        return
+
+    base_url = get_base_url()
+    signal_url = f"{base_url}/signals/{latest['slug']}.html" if base_url else NEWSLETTER_URL
+    wait_for_live_url(signal_url)
+
+    base_text = ascii_clean(
+        latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
+    )
+    if len(base_text) > 235:
+        base_text = base_text[:232].rstrip() + "..."
+    tweet_text = f"{base_text}\n\nReceipt: {signal_url}"
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    resp = requests.post("https://api.x.com/2/tweets", headers=headers, json={"text": tweet_text}, timeout=30)
+    if resp.status_code in (200, 201):
+        tweet_id = resp.json().get("data", {}).get("id", "")
+        latest["x_posted"] = True
+        latest["x_tweet_id"] = tweet_id
+        with open(DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump(archive, f, indent=2)
+        print(f"SUCCESS: Posted to X! Tweet ID: {tweet_id}")
+    else:
+        print(f"X_POST_ERROR HTTP {resp.status_code}: {resp.text[:500]}")
+
+
+def run_daily_build():
     os.makedirs(CARDS_DIR, exist_ok=True)
     os.makedirs(SIGNALS_DIR, exist_ok=True)
 
@@ -758,7 +901,7 @@ def main():
     if not candidates:
         print("No unseen fresh candidates found today.")
         build_site(archive)
-        sys.exit(0)
+        return
 
     print(f"Found {len(candidates)} fresh unseen contracts. Sending to Gemini investigative filter...")
     ai_pick = pick_signal_with_gemini(candidates)
@@ -785,6 +928,7 @@ def main():
         "why_it_matters": str(ai_pick.get("why_it_matters", "Notable federal defense and technology spending signal.")),
         "signal_score": max(70, min(99, int(ai_pick.get("signal_score", 88)))),
         "x_post": str(ai_pick.get("x_post", "")),
+        "x_posted": False,
         "published_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
 
@@ -796,9 +940,16 @@ def main():
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(archive, f, indent=2)
 
-    print("Rebuilding live HTML archive, weekly digest, RSS feed, and sitemap...")
+    print("Rebuilding live HTML archive, weekly digest, RSS feed, robots.txt, and sitemap...")
     build_site(archive)
     print(f"SUCCESS: Published {signal['award_id']} ({format_usd(signal['amount'])}, signed {signal['start_date']}) -> {signal['headline']}")
+
+
+def main():
+    if "--post-x" in sys.argv:
+        post_latest_to_x()
+    else:
+        run_daily_build()
 
 
 if __name__ == "__main__":
