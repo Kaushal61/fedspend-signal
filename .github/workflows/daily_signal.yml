@@ -43,25 +43,21 @@ jobs:
             git push
           fi
 
-      - name: Auto-post latest signal to X
+      - name: Auto-post latest signal to Bluesky
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
-          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
-        run: python engine.py --post-x
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+        run: python post_bsky.py
 
-      - name: Save X post status and token state
-        if: always()
+      - name: Save Bluesky post status
         run: |
           git config user.name "FedSpend Signal Bot"
           git config user.email "bot@fedspendsignal.local"
           git add docs/data.json
-          [ -d .state ] && git add .state/
           if git diff --staged --quiet; then
-            echo "No state changes to save."
+            echo "No status changes."
           else
-            git commit -m "Update X post and token state"
+            git commit -m "Mark Bluesky post live"
             git push
           fi
