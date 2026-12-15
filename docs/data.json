@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80hqtr27fa013",
+    "award_id": "80HQTR27FA013",
+    "internal_id": "CONT_AWD_80HQTR27FA013_8000_80HQTR24DA015_8000",
+    "recipient": "PLANET LABS FEDERAL, INC.",
+    "amount": 14500000.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-11-25",
+    "description": "NASA'S COMMERCIAL SATELLITE DATA ACQUISITION (CSDA) PROGRAM FOR ELECTRO-OPTICAL IMAGERY DATA PRODUCTS FROM THE PLANETSCOPE CONSTELLATION AND RAPIDEYE HISTORICAL ARCHIVE.",
+    "category": "SPACE / INTELLIGENCE",
+    "headline": "NASA Awards $14.5M to Planet Labs for Commercial Satellite Data",
+    "what_it_buys": "Electro-optical imagery data products from the PlanetScope constellation and RapidEye historical archive.",
+    "why_it_matters": "Expands civil and intelligence access to high-cadence commercial orbital imaging for Earth and space situational awareness.",
+    "signal_score": 92,
+    "x_post": "NASA awards $14.5M to Planet Labs Federal for electro-optical satellite imagery from the PlanetScope constellation & RapidEye archive under the CSDA program.",
+    "x_posted": false,
+    "published_utc": "2026-12-15 14:04 UTC"
+  },
+  {
     "slug": "80nssc27c0043",
     "award_id": "80NSSC27C0043",
     "internal_id": "CONT_AWD_80NSSC27C0043_8000_-NONE-_-NONE-",
