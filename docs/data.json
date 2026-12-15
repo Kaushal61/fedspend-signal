@@ -1,20 +1,20 @@
 [
   {
-    "slug": "nng17fd73c",
-    "award_id": "NNG17FD73C",
-    "internal_id": "CONT_AWD_NNG17FD73C_8000_-NONE-_-NONE-",
-    "recipient": "LOCKHEED MARTIN CORP",
-    "amount": 354111827.72,
-    "agency": "National Aeronautics and Space Administration",
-    "sub_agency": "National Aeronautics and Space Administration",
-    "start_date": "2017-06-14",
-    "description": "THE LUCY SPACECRAFT AND MISSION OPERATIONS CONTRACT EMBODIES THE MISSION'S REQUIREMENT TO DESIGN, DEVELOPMENT, TEST, AND OPERATE THE LUCY SPACECRAFT BUS. LUCY WILL EXPLORE SIX JUPITER TROJAN ASTEROIDS TRAPPED BY JUPITERS GRAVITY IN TWO SWARMS THAT SHARE THE PLANETS ORBIT, ONE LEADING AND ONE TRAILING JUPITER IN ITS 12-YEAR CIRCUIT AROUND THE SUN. THE TROJANS ARE THOUGHT TO BE RELICS OF A MUCH EARLIER ERA IN THE HISTORY OF THE SOLAR SYSTEM, AND MAY HAVE FORMED FAR BEYOND JUPITERS CURRENT ORBIT.",
-    "category": "SPACE / DEEP TECH",
-    "headline": "Lockheed Martin Wins NASA Contract to Explore Jupiter Trojan Asteroids",
-    "what_it_buys": "Design, development, and operations of the Lucy spacecraft to explore six Jupiter Trojan asteroids.",
-    "why_it_matters": "Unlocks primordial solar system secrets, advancing deep-space navigation and asteroid rendezvous capabilities.",
-    "signal_score": 91,
-    "x_post": "NASA awards $354.1M to LOCKHEED MARTIN CORP for the Lucy spacecraft mission.\n\nTargeting six Jupiter Trojan asteroids in a 12-year circuit, pushing deep-space exploration boundaries.",
-    "published_utc": "2026-12-15 04:34 UTC"
+    "slug": "89233127fna400832",
+    "award_id": "89233127FNA400832",
+    "internal_id": "CONT_AWD_89233127FNA400832_8900_89233126DNA000072_8900",
+    "recipient": "ANDURIL INDUSTRIES, INC.",
+    "amount": 2691600.4,
+    "agency": "Department of Energy",
+    "sub_agency": "Department of Energy",
+    "start_date": "2026-11-26",
+    "description": "THE TASK ORDER INCLUDES THE BASE YEAR TO INCLUDE OPERATIONS AND SUSTAINMENT. THE EFFORT SUPPORTS DEFENSE NUCLEAR SECURITY (DNS/NA-70) IN THE DESIGN, DEVELOPMENT, INTEGRATION, TESTING, DEPLOYMENT, AND SUSTAINMENT OF COLLABORATIVE AUTONOMOUS SYSTEMS FO",
+    "category": "DEFENSE / AUTONOMY",
+    "headline": "Anduril Wins DOE Nuclear Security Autonomous Systems Contract",
+    "what_it_buys": "Collaborative autonomous systems for defense nuclear security operations, design, integration, testing, and deployment.",
+    "why_it_matters": "Signals the deep integration of Anduril's edge-AI autonomous systems into critical Department of Energy nuclear infrastructure.",
+    "signal_score": 92,
+    "x_post": "DOE awards $2.7M to Anduril Industries for collaborative autonomous systems supporting Defense Nuclear Security operations, integration, and sustainment.",
+    "published_utc": "2026-12-15 05:02 UTC"
   }
 ]
