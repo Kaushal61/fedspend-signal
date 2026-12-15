@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80nssc27c0043",
+    "award_id": "80NSSC27C0043",
+    "internal_id": "CONT_AWD_80NSSC27C0043_8000_-NONE-_-NONE-",
+    "recipient": "STARFISH SPACE INC.",
+    "amount": 1273575.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-11-16",
+    "description": "SBIR PHASE II - AXOLOTL: AUTONOMOUS ROBOTICS TO ENABLE COST-EFFECTIVE IN-SPACE ASSEMBLY AND OUTFITTING OF ORBITAL INFRASTRUCTURE",
+    "category": "SPACE / ROBOTICS",
+    "headline": "Starfish Space Secures NASA SBIR Phase II for In-Space Assembly",
+    "what_it_buys": "$1.3M for autonomous robotics technology to enable cost-effective in-space assembly and outfitting of orbital infrastructure.",
+    "why_it_matters": "Crucial capability for next-gen orbital logistics, satellite servicing, and large-scale space infrastructure development.",
+    "signal_score": 93,
+    "x_post": "NASA awards Starfish Space $1.3M for SBIR Phase II 'Axolotl' project. Funding autonomous robotics for in-space assembly of orbital infrastructure.",
+    "x_posted": false,
+    "published_utc": "2026-12-15 06:52 UTC"
+  },
+  {
     "slug": "80hqtr27c0004",
     "award_id": "80HQTR27C0004",
     "internal_id": "CONT_AWD_80HQTR27C0004_8000_-NONE-_-NONE-",
