@@ -1,5 +1,24 @@
 [
   {
+    "slug": "fa821426fb020",
+    "award_id": "FA821426FB020",
+    "internal_id": "CONT_AWD_FA821426FB020_9700_FA821421D0003_9700",
+    "recipient": "THE BOEING COMPANY",
+    "amount": 51319334.94,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Air Force",
+    "start_date": "2026-09-28",
+    "description": "LABOR, MATERIAL, AND ESSENTIAL REPAIR OF THE MINUTEMAN III MISSILE GUIDANCE SYSTEM IAW THE ATTACHED WORK SPECIFICATION.",
+    "category": "PENTAGON / MISSILES",
+    "headline": "Boeing Wins $51.3M Minuteman III Guidance System Repair Contract",
+    "what_it_buys": "Labor, materials, and essential maintenance for the Minuteman III intercontinental ballistic missile guidance system.",
+    "why_it_matters": "Critical sustainment for the aging nuclear triad's ICBM fleet as the Sentinel program faces ongoing delays.",
+    "signal_score": 94,
+    "x_post": "Air Force awards Boeing $51.3M for Minuteman III missile guidance system repairs and maintenance.\n\nKey sustainment for the nuclear deterrent fleet.",
+    "x_posted": false,
+    "published_utc": "2026-12-16 22:14 UTC"
+  },
+  {
     "slug": "fa480326p0056",
     "award_id": "FA480326P0056",
     "internal_id": "CONT_AWD_FA480326P0056_9700_-NONE-_-NONE-",
