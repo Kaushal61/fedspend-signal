@@ -51,6 +51,10 @@ TECH_KEYWORDS = [
     "software",
 ]
 
+DOD_AGENCY = [
+    {"type": "awarding", "tier": "toptier", "name": "Department of Defense"},
+]
+
 TARGET_AGENCIES = [
     {"type": "awarding", "tier": "toptier", "name": "Department of Defense"},
     {"type": "awarding", "tier": "toptier", "name": "National Aeronautics and Space Administration"},
@@ -84,6 +88,10 @@ def ascii_clean(text):
     return re.sub(r"[^\x20-\x7E]", "", text).strip()
 
 
+def one_line(text):
+    return re.sub(r"\s+", " ", str(text or "")).strip()
+
+
 def slugify(text):
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", str(text)).strip("-").lower()
     return (slug[:60] or "signal")
@@ -105,6 +113,18 @@ def parse_date(date_str):
         return datetime.date.fromisoformat(str(date_str).strip()[:10])
     except Exception:
         return None
+
+
+def smart_hashtags(signal):
+    blob = f"{signal.get('category', '')} {signal.get('agency', '')} {signal.get('headline', '')}".lower()
+    words = blob.replace("/", " ").split()
+    if any(k in blob for k in ("space", "nasa", "satellite", "orbit")):
+        return "#Space #DefenseTech #OSINT"
+    if any(k in blob for k in ("cyber", "electronic warfare")):
+        return "#Cybersecurity #DefenseTech #OSINT"
+    if "ai" in words or any(k in blob for k in ("autonomous", "drone", "robot")):
+        return "#AI #DefenseTech #OSINT"
+    return "#DefenseTech #OSINT #GovTech"
 
 
 def load_archive():
@@ -134,7 +154,15 @@ def purge_legacy_entries(archive):
     return kept
 
 
-def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None, limit=100, new_awards_only=True):
+def query_usaspending(
+    start_date,
+    end_date,
+    min_amount=1_000_000,
+    keywords=None,
+    limit=100,
+    new_awards_only=True,
+    agencies=None,
+):
     tp = {"start_date": start_date, "end_date": end_date}
     if new_awards_only:
         tp["date_type"] = "new_awards_only"
@@ -143,7 +171,7 @@ def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None,
         "time_period": [tp],
         "award_type_codes": ["A", "B", "C", "D"],
         "award_amounts": [{"lower_bound": min_amount}],
-        "agencies": TARGET_AGENCIES,
+        "agencies": agencies if agencies is not None else TARGET_AGENCIES,
     }
     if keywords:
         filters["keywords"] = keywords
@@ -166,19 +194,25 @@ def query_usaspending(start_date, end_date, min_amount=1_000_000, keywords=None,
     }
     headers = {
         "Content-Type": "application/json",
-        "User-Agent": "FedSpendSignalEngine/3.0",
+        "User-Agent": "FedSpendSignalEngine/3.1",
     }
     resp = requests.post(USASPENDING_URL, json=payload, headers=headers, timeout=45)
     if resp.status_code >= 400 and new_awards_only:
         print(f"new_awards_only returned HTTP {resp.status_code}; retrying standard date filter...")
         return query_usaspending(
-            start_date, end_date, min_amount=min_amount, keywords=keywords, limit=limit, new_awards_only=False
+            start_date,
+            end_date,
+            min_amount=min_amount,
+            keywords=keywords,
+            limit=limit,
+            new_awards_only=False,
+            agencies=agencies,
         )
     resp.raise_for_status()
     return resp.json().get("results", [])
 
 
-def fetch_candidates(seen_ids):
+def fetch_candidates(seen_ids, recent_agencies=None):
     today = datetime.date.today()
     end_str = today.isoformat()
     max_future = today + datetime.timedelta(days=45)
@@ -213,6 +247,7 @@ def fetch_candidates(seen_ids):
             added += 1
         return added
 
+    # 1. Fresh scan across all target agencies
     for window_days in (45, 90, 180):
         cutoff_dt = today - datetime.timedelta(days=window_days)
         start_str = cutoff_dt.isoformat()
@@ -228,11 +263,53 @@ def fetch_candidates(seen_ids):
         if len(candidates) >= 6:
             break
 
-    candidates.sort(key=lambda x: (x["priority"], x["start_date"], x["amount"]), reverse=True)
-    return candidates[:30]
+    # 2. Dedicated Pentagon (DoD) scan bypassing official 90-day DoD reporting delay
+    dod_cutoff = today - datetime.timedelta(days=135)
+    dod_start = dod_cutoff.isoformat()
+    print(f"Running dedicated Pentagon (DoD) scan from {dod_start} to {end_str}...")
+    try:
+        dod_kw = query_usaspending(
+            dod_start, end_str, min_amount=1_000_000, keywords=TECH_KEYWORDS, limit=100, agencies=DOD_AGENCY
+        )
+        dod_added = add_clean_rows(dod_kw, dod_cutoff, priority=2)
+        if dod_added < 5:
+            dod_broad = query_usaspending(
+                dod_start, end_str, min_amount=5_000_000, keywords=None, limit=100, agencies=DOD_AGENCY
+            )
+            add_clean_rows(dod_broad, dod_cutoff, priority=1)
+    except Exception as e:
+        print(f"Dedicated DoD scan warning (continuing with main pool): {e}")
+
+    # 3. Balance agencies into top 30 so one agency never crowds out DoD/DHS/DOE/NASA
+    buckets = {}
+    for c in candidates:
+        key = c["agency"].strip().lower()
+        buckets.setdefault(key, []).append(c)
+
+    for items in buckets.values():
+        items.sort(key=lambda x: (x["priority"], x["start_date"], x["amount"]), reverse=True)
+
+    last_agency = recent_agencies[0].strip().lower() if recent_agencies else ""
+    ordered_keys = sorted(buckets.keys(), key=lambda k: (1 if k == last_agency else 0, k))
+
+    balanced = []
+    round_idx = 0
+    while len(balanced) < 30:
+        added_this_round = False
+        for k in ordered_keys:
+            if round_idx < len(buckets[k]):
+                balanced.append(buckets[k][round_idx])
+                added_this_round = True
+                if len(balanced) >= 30:
+                    break
+        if not added_this_round:
+            break
+        round_idx += 1
+
+    return balanced
 
 
-def pick_signal_with_gemini(candidates):
+def pick_signal_with_gemini(candidates, recent_agencies=None):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY secret is missing.")
@@ -243,10 +320,13 @@ def pick_signal_with_gemini(candidates):
             "idx": idx,
             "amount_usd": format_usd(c["amount"]),
             "agency": c["sub_agency"] or c["agency"],
+            "top_agency": c["agency"],
             "recipient": c["recipient"],
             "signed_date": c["start_date"],
             "description": c["description"][:380],
         })
+
+    recent_str = ", ".join(recent_agencies[:3]) if recent_agencies else "None"
 
     prompt = f"""You are the Lead Investigative Editor for FedSpend Signal, a sharp US Defense, AI, Space & Cyber intelligence tracker.
 Analyze these newly-signed real US federal contracts and pick the SINGLE #1 most unusual, high-tech, strategic, or surprising contract.
@@ -254,6 +334,7 @@ Analyze these newly-signed real US federal contracts and pick the SINGLE #1 most
 STRICT FILTERING RULES:
 - REJECT routine/boring contracts: building maintenance, roof repair, catering, fuel delivery, routine IT helpdesk, generic office furniture, health insurance admin, janitorial services, paving/construction.
 - PREFER: AI/ML systems, autonomous drones/robotics, space/satellite tech, cyber warfare, DARPA/R&D, hypersonics, missiles, radar, stealth startups, high-leverage defense/space tech.
+- AGENCY ROTATION RULE: Recently published agencies (newest first): {recent_str}. Avoid repeating the exact same top_agency back-to-back — strongly prefer a compelling Department of Defense / Pentagon, Cyber, AI, DHS, or DOE contract if the last post was NASA (and vice versa), unless no strong non-routine alternative exists.
 - PREFER newer signed_date when signal quality is similar.
 - NEVER invent numbers, timelines, or claims not supported by the contract data.
 
@@ -268,7 +349,7 @@ Return ONLY valid JSON with these exact keys:
   "what_it_buys": "Plain English explanation of what the US government is paying for (max 135 chars).",
   "why_it_matters": "Sharp strategic or defense-market takeaway on why analysts should watch this (max 135 chars).",
   "signal_score": 88,
-  "x_post": "Crisp 3-line OSINT-style X post under 210 chars with exact dollar amount, agency, company, and what it buys. No hashtag spam."
+  "x_post": "Crisp 3-line OSINT-style X post under 200 chars with exact dollar amount, agency, company, and what it buys. No hashtag spam."
 }}
 """
 
@@ -475,7 +556,7 @@ h2 a:hover { color:var(--accent); }
 .btn { display:inline-block; padding:9px 14px; border-radius:8px; font-size:0.86rem; font-weight:600; text-decoration:none; font-family:ui-monospace,monospace; cursor:pointer; border:none; }
 .btn-primary { background:var(--accent); color:#04110b; }
 .btn-ghost { border:1px solid var(--border); color:var(--text); background:transparent; }
-pre.copy-box { white-space:pre-wrap; word-break:break-word; background:#070b12; border:1px solid var(--border); border-radius:8px; padding:14px; font-family:ui-monospace,monospace; font-size:0.85rem; color:#e2e8f0; margin-top:10px; }
+pre.copy-box { white-space:pre-wrap; word-break:break-word; background:#070b12; border:1px solid var(--border); border-radius:8px; padding:14px; font-family:ui-monospace,monospace; font-size:0.85rem; color:#e2e8f0; margin-top:10px; max-height:180px; overflow:auto; }
 footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; text-align:center; }
 """
 
@@ -500,37 +581,81 @@ def build_digest_page(signals, base_url):
 
     latest_link = f"{base_url}/signals/{latest['slug']}.html" if (latest and base_url) else NEWSLETTER_URL
     x_copy = ""
+    download_btn = ""
     if latest:
-        base_x = latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
-        x_copy = f"{base_x}\n\nReceipt: {latest_link}"
+        base_x = ascii_clean(
+            latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
+        )
+        tags = smart_hashtags(latest)
+        x_copy = f"{base_x}\n\nReceipt: {latest_link}\n\n{tags}"
+        download_btn = f'<a class="btn btn-ghost" href="cards/{latest["slug"]}.png" download="{latest["slug"]}.png">DOWNLOAD CARD PNG ↓</a>'
 
     today_label = datetime.date.today().strftime("%b %d, %Y")
-    nl_lines = [
-        f"FEDSPEND SIGNAL — SUNDAY BRIEF ({today_label})",
-        "The highest-signal U.S. Defense, Space & AI contracts surfaced directly from U.S. Treasury records.",
-        "",
+    top5_total = format_usd(sum(float(s.get("amount", 0)) for s in top5))
+    nl_title = f"FedSpend Signal: {top5_total} in Fresh U.S. Defense, Space & AI Contracts ({today_label})"
+
+    # Single-line inline-styled HTML for 1-tap Beehiiv /html paste on mobile (0 line breaks)
+    html_parts = [
+        '<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;">',
+        f'<p style="font-size:15px;">Top newly signed $1M+ U.S. Defense, Space, AI &amp; Cyber contracts surfaced directly from official U.S. Treasury records ({html.escape(today_label)}). Zero fluff, only verified receipts.</p>',
     ]
-    for rank, s in enumerate(top5, 1):
+    for s in top5:
         link = f"{base_url}/signals/{s['slug']}.html" if base_url else official_award_url(s)
-        nl_lines.extend([
-            f"{rank}. [{s['category']}] {format_usd(s['amount'])} — {s['headline']}",
-            f"   Contractor: {s['recipient']} | Agency: {s['sub_agency'] or s['agency']} | Signed: {s['start_date']}",
-            f"   What it buys: {s['what_it_buys']}",
-            f"   Why it matters: {s['why_it_matters']}",
-            f"   Receipt: {link}",
-            "",
-        ])
-    nl_lines.append(f"Full live radar archive: {base_url or NEWSLETTER_URL}")
-    nl_copy = "\n".join(nl_lines)
+        cat = html.escape(one_line(s.get("category", "DEFENSE / TECH")))
+        amt = html.escape(format_usd(s.get("amount", 0)))
+        rec = html.escape(one_line(s.get("recipient", "")))
+        ag = html.escape(one_line(s.get("sub_agency") or s.get("agency", "")))
+        buys = html.escape(one_line(s.get("what_it_buys", "")))
+        why = html.escape(one_line(s.get("why_it_matters", "")))
+        aid = html.escape(one_line(s.get("award_id", "")))
+        sdate = html.escape(one_line(s.get("start_date", "")))
+        html_parts.append(
+            '<div style="border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;">'
+            f'<p style="margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;">{cat} &bull; {amt}</p>'
+            f'<h3 style="margin:6px 0 8px 0;font-size:17px;color:#070B12;">{rec} &times; {ag}</h3>'
+            f'<p style="margin:0 0 8px 0;font-size:14px;"><strong>What it buys:</strong> {buys}</p>'
+            f'<p style="margin:0 0 8px 0;font-size:14px;"><strong>Why it matters:</strong> {why}</p>'
+            f'<p style="margin:0;font-size:12px;color:#64748B;">Award ID: {aid} | Signed: {sdate} | '
+            f'<a href="{html.escape(link)}" style="color:#059669;font-weight:bold;">View Receipt &rarr;</a></p>'
+            '</div>'
+        )
+    archive_link = html.escape(base_url or NEWSLETTER_URL)
+    html_parts.append(
+        '<p style="margin-top:22px;font-size:14px;">Explore every daily declassified receipt card in our live archive:<br>'
+        f'<a href="{archive_link}" style="color:#059669;font-weight:bold;">View Live FedSpend Radar &rarr;</a></p></div>'
+    )
+    nl_html_single = one_line("".join(html_parts))
 
     copy_js = """
-    function copyBox(id, btn) {
-      var text = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(text).then(function() {
+    function copyBox(id, btn, singleLine) {
+      var text = document.getElementById(id).textContent || "";
+      if (singleLine) {
+        text = text.replace(/[\\r\\n]+/g, " ").trim();
+      }
+      function done() {
         var old = btn.innerText;
         btn.innerText = "COPIED!";
         setTimeout(function() { btn.innerText = old; }, 1800);
-      });
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }
     }
     """
 
@@ -572,17 +697,27 @@ def build_digest_page(signals, base_url):
     <section class="card">
       <div class="card-body">
         <div class="pill">1-TAP PUBLISHING KIT</div>
-        <h2>Ready-to-Post Copy (X &amp; Beehiiv)</h2>
+        <h2>Ready-to-Post Copy (X &amp; Beehiiv Mobile)</h2>
         <div class="box">
           <strong>LATEST X / SOCIAL ALERT</strong>
           <pre id="x-copy" class="copy-box">{html.escape(x_copy)}</pre>
-          <div class="actions"><button class="btn btn-primary" onclick="copyBox('x-copy', this)">COPY X POST</button></div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('x-copy', this, false)">COPY X POST</button>
+            {download_btn}
+          </div>
+        </div>
+        <div class="box">
+          <strong>SUNDAY BEEHIIV TITLE (1-TAP)</strong>
+          <pre id="nl-title" class="copy-box">{html.escape(nl_title)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('nl-title', this, true)">COPY TITLE</button>
+          </div>
         </div>
         <div class="box amber">
-          <strong>SUNDAY BEEHIIV EDITION (TOP 5)</strong>
-          <pre id="nl-copy" class="copy-box">{html.escape(nl_copy)}</pre>
+          <strong>SUNDAY BEEHIIV HTML SNIPPET (SINGLE-LINE FOR MOBILE /html)</strong>
+          <pre id="nl-copy" class="copy-box">{html.escape(nl_html_single)}</pre>
           <div class="actions">
-            <button class="btn btn-primary" onclick="copyBox('nl-copy', this)">COPY WEEKLY EDITION</button>
+            <button class="btn btn-primary" onclick="copyBox('nl-copy', this, true)">COPY BEEHIIV HTML</button>
             <a class="btn btn-ghost" href="https://app.beehiiv.com/" target="_blank" rel="noopener">OPEN BEEHIIV ↗</a>
           </div>
         </div>
@@ -896,16 +1031,17 @@ def run_daily_build():
 
     archive = purge_legacy_entries(load_archive())
     seen_ids = {item["award_id"] for item in archive}
+    recent_agencies = [item.get("agency", "") for item in archive[:3] if item.get("agency")]
 
     print("Fetching fresh newly-signed $1M+ federal contracts from api.usaspending.gov...")
-    candidates = fetch_candidates(seen_ids)
+    candidates = fetch_candidates(seen_ids, recent_agencies=recent_agencies)
     if not candidates:
         print("No unseen fresh candidates found today.")
         build_site(archive)
         return
 
-    print(f"Found {len(candidates)} fresh unseen contracts. Sending to Gemini investigative filter...")
-    ai_pick = pick_signal_with_gemini(candidates)
+    print(f"Found {len(candidates)} balanced unseen contracts. Sending to Gemini investigative filter...")
+    ai_pick = pick_signal_with_gemini(candidates, recent_agencies=recent_agencies)
 
     idx = int(ai_pick.get("selected_idx", 0))
     if idx < 0 or idx >= len(candidates):
