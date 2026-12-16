@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80nssc27c0077",
+    "award_id": "80NSSC27C0077",
+    "internal_id": "CONT_AWD_80NSSC27C0077_8000_-NONE-_-NONE-",
+    "recipient": "ADVANCED GROWING RESOURCES INC.",
+    "amount": 1274698.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-12-01",
+    "description": "SBIR PHASE II - AUTONOMOUS PLATFORM FOR MONITORING IN SPACE HABITATS",
+    "category": "SPACE / ROBOTICS",
+    "headline": "NASA Funds Autonomous Space Habitat Monitoring Platform",
+    "what_it_buys": "An SBIR Phase II autonomous platform designed for monitoring in-space habitats.",
+    "why_it_matters": "Advances autonomous life support and orbital habitat management for deep space missions.",
+    "signal_score": 92,
+    "x_post": "NASA awards $1.3M to Advanced Growing Resources for an SBIR Phase II autonomous platform designed to monitor in-space habitats. Critical tech for long-duration orbital missions.",
+    "x_posted": false,
+    "published_utc": "2026-12-16 15:23 UTC"
+  },
+  {
     "slug": "80gsfc27c0005",
     "award_id": "80GSFC27C0005",
     "internal_id": "CONT_AWD_80GSFC27C0005_8000_-NONE-_-NONE-",
