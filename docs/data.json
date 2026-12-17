@@ -1,5 +1,24 @@
 [
   {
+    "slug": "n6600126p6219",
+    "award_id": "N6600126P6219",
+    "internal_id": "CONT_AWD_N6600126P6219_9700_-NONE-_-NONE-",
+    "recipient": "INTEL FEDERAL LLC",
+    "amount": 1999534.0,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Navy",
+    "start_date": "2026-10-01",
+    "description": "FOR THE FURTHER DEVELOPMENT OF PROJECT PRONTO, WHICH IS A SOFTWARE ENVIRONMENT DEVELOPED BY INTEL CORP THAT PERMITS\\NTHE RAPID DEPLOYMENT OF AN OPEN-SOURCE 5G WIRELESS NETWORK THAT CAN BE FORMALLY VERIFIED AND BOUNDTO AN OPEN SOURCE 5G CORE.",
+    "category": "DEFENSE / 5G TECH",
+    "headline": "Navy funds Intel Federal for Project PRONTO open-source 5G 3GPP network",
+    "what_it_buys": "Further development of Project PRONTO software for rapid deployment of formally verified open-source 5G wireless networks.",
+    "why_it_matters": "Advances secure tactical communications and open-source wireless architectures for resilient military operations.",
+    "signal_score": 93,
+    "x_post": "NAVY 5G INTEL: Intel Federal scored a $2.0M Navy deal on Oct 1, 2026 for Project PRONTO, advancing rapid deployment of formally verified open-source 5G wireless networks.",
+    "x_posted": false,
+    "published_utc": "2026-12-17 19:05 UTC"
+  },
+  {
     "slug": "70t03027c6120n001",
     "award_id": "70T03027C6120N001",
     "internal_id": "CONT_AWD_70T03027C6120N001_7013_-NONE-_-NONE-",
