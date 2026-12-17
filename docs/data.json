@@ -1,5 +1,24 @@
 [
   {
+    "slug": "70t03027c6120n001",
+    "award_id": "70T03027C6120N001",
+    "internal_id": "CONT_AWD_70T03027C6120N001_7013_-NONE-_-NONE-",
+    "recipient": "COGNITION AI, INC.",
+    "amount": 10000000.0,
+    "agency": "Department of Homeland Security",
+    "sub_agency": "Transportation Security Administration",
+    "start_date": "2026-12-14",
+    "description": "COGNITION AI - DEVIN PRODUCT AND ENGINEERING - COUNTER DRONE PROGRAM",
+    "category": "HOMELAND SECURITY / AI",
+    "headline": "TSA Awards $10M Contract to Cognition AI for Devin Counter-Drone Program",
+    "what_it_buys": "Autonomous AI software engineering capabilities from Cognition AI (Devin product) supporting the counter-drone program.",
+    "why_it_matters": "Marks a significant deployment of advanced autonomous AI agents into homeland security and anti-drone operational frameworks.",
+    "signal_score": 93,
+    "x_post": "TSA awards Cognition AI $10.0M for Devin product engineering supporting federal counter-drone operations. Autonomous software agents enter DHS security architecture.",
+    "x_posted": false,
+    "published_utc": "2026-12-17 15:23 UTC"
+  },
+  {
     "slug": "fa821426fb020",
     "award_id": "FA821426FB020",
     "internal_id": "CONT_AWD_FA821426FB020_9700_FA821421D0003_9700",
