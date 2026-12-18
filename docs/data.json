@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80nssc27c0020",
+    "award_id": "80NSSC27C0020",
+    "internal_id": "CONT_AWD_80NSSC27C0020_8000_-NONE-_-NONE-",
+    "recipient": "EMODE, INC.",
+    "amount": 1227200.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-11-10",
+    "description": "SBIR PHASE II - QUANTUM WAVEGUIDE INFRARED PHOTODETECTOR FOR HETERODYNE SPECTROSCOPY",
+    "category": "SPACE / QUANTUM",
+    "headline": "NASA Funds Quantum Waveguide Infrared Photodetector SBIR Phase II",
+    "what_it_buys": "SBIR Phase II contract for quantum waveguide infrared photodetectors used in heterodyne spectroscopy.",
+    "why_it_matters": "Advances ultra-sensitive quantum infrared detection for deep-space observation and atmospheric analysis.",
+    "signal_score": 91,
+    "x_post": "NASA awards EMODE INC $1.2M for SBIR Phase II quantum waveguide infrared photodetectors. Bolsters advanced heterodyne spectroscopy for space ops.",
+    "x_posted": false,
+    "published_utc": "2026-12-18 15:23 UTC"
+  },
+  {
     "slug": "n6600126p6219",
     "award_id": "N6600126P6219",
     "internal_id": "CONT_AWD_N6600126P6219_9700_-NONE-_-NONE-",
