@@ -1,5 +1,24 @@
 [
   {
+    "slug": "70rda127fr0000003",
+    "award_id": "70RDA127FR0000003",
+    "internal_id": "CONT_AWD_70RDA127FR0000003_7001_NNG15SC78B_8000",
+    "recipient": "GOVERNMENT ACQUISITIONS LLC",
+    "amount": 3395539.4,
+    "agency": "Department of Homeland Security",
+    "sub_agency": "Office of Procurement Operations",
+    "start_date": "2026-12-09",
+    "description": "ENTERPRISE CONTINUOUS EVALUATION USER AND ENTITY BEHAVIOR ANALYTICS",
+    "category": "DHS / CYBER INTELLIGENCE",
+    "headline": "DHS Deploys Enterprise Continuous Evaluation User Analytics",
+    "what_it_buys": "$3.4M for enterprise continuous evaluation user and entity behavior analytics software.",
+    "why_it_matters": "Signals federal adoption of advanced behavioral monitoring to detect insider threats and unauthorized access.",
+    "signal_score": 85,
+    "x_post": "DHS awards $3.4M to Government Acquisitions LLC for enterprise continuous evaluation user and entity behavior analytics. Advanced insider threat detection in federal IT.",
+    "x_posted": false,
+    "published_utc": "2026-12-19 18:30 UTC"
+  },
+  {
     "slug": "70sbur27f00000015",
     "award_id": "70SBUR27F00000015",
     "internal_id": "CONT_AWD_70SBUR27F00000015_7003_NNG15SD26B_8000",
