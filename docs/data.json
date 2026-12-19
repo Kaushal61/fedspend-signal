@@ -1,5 +1,24 @@
 [
   {
+    "slug": "70sbur27f00000015",
+    "award_id": "70SBUR27F00000015",
+    "internal_id": "CONT_AWD_70SBUR27F00000015_7003_NNG15SD26B_8000",
+    "recipient": "THUNDERCAT TECHNOLOGY, LLC",
+    "amount": 1407260.2,
+    "agency": "Department of Homeland Security",
+    "sub_agency": "U.S. Citizenship and Immigration Services",
+    "start_date": "2026-12-15",
+    "description": "SAYARI GRAPH ANALYST APPLICATION FOR THE FRAUD DETECTION AND NATIONAL SECURITY DIRECTORATE (FDNS)",
+    "category": "DHS / CYBER INTELLIGENCE",
+    "headline": "USCIS Awards $1.4M for Sayari Graph Analyst Application",
+    "what_it_buys": "Procurement of Sayari Graph analyst application licenses for the Fraud Detection and National Security Directorate.",
+    "why_it_matters": "Deploys advanced network analysis and open-source intelligence tools to track complex illicit financial and entity networks.",
+    "signal_score": 89,
+    "x_post": "USCIS awards $1.4M to Thundercat Technology for Sayari Graph analyst apps. Powers fraud detection and national security network investigations.",
+    "x_posted": false,
+    "published_utc": "2026-12-19 15:23 UTC"
+  },
+  {
     "slug": "70zs0727fpcni0003",
     "award_id": "70ZS0727FPCNI0003",
     "internal_id": "CONT_AWD_70ZS0727FPCNI0003_7008_70Z04723DPCNI0006_7008",
