@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80hqtr27c0007",
+    "award_id": "80HQTR27C0007",
+    "internal_id": "CONT_AWD_80HQTR27C0007_8000_-NONE-_-NONE-",
+    "recipient": "AEGIS AEROSPACE INC",
+    "amount": 1452723.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-12-18",
+    "description": "THE CONTRACTOR MUST CONDUCT A TRACK B CONCEPT STUDY, TARGETED HARDWARE DEVELOPMENT EFFORT, PHYSICAL TEST PROGRAM, AND INTEGRATED SYSTEM DEMONSTRATION FOR THE MARS AUTONOMOUS ROBOBALL (MARBL) MOBILITY PLATFORM.",
+    "category": "SPACE TECH & R&D",
+    "headline": "NASA Funds Mars Autonomous Roboball Concept Study",
+    "what_it_buys": "Track B concept study, hardware development, physical testing, and system demonstration for the MARBL mobility platform.",
+    "why_it_matters": "Advances extreme-terrain planetary exploration via novel spherical autonomous robotic mobility architectures.",
+    "signal_score": 92,
+    "x_post": "NASA awards $1.5M to Aegis Aerospace for the Mars Autonomous Roboball (MARBL) mobility platform, funding a physical test program for planetary robotics.",
+    "x_posted": false,
+    "published_utc": "2026-12-20 18:31 UTC"
+  },
+  {
     "slug": "80hqtr27c0003",
     "award_id": "80HQTR27C0003",
     "internal_id": "CONT_AWD_80HQTR27C0003_8000_-NONE-_-NONE-",
