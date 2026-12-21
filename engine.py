@@ -853,49 +853,189 @@ def build_site(signals):
     with open(os.path.join(DOCS_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
 
-    build_digest_page(signals, base_url)
+    def build_digest_page(signals, base_url):
+    top5 = sorted(signals[:14], key=lambda x: (x.get("signal_score", 0), x.get("amount", 0)), reverse=True)[:5]
+    latest = signals[0] if signals else None
 
-    rss_items = []
-    for s in signals[:20]:
-        link = f"{base_url}/signals/{s['slug']}.html" if base_url else f"signals/{s['slug']}.html"
-        rss_items.append(f"""    <item>
-      <title>{html.escape(format_usd(s['amount']) + ' — ' + s['headline'])}</title>
-      <link>{html.escape(link)}</link>
-      <guid>{html.escape(s['award_id'])}</guid>
-      <description>{html.escape(s['what_it_buys'] + ' ' + s['why_it_matters'])}</description>
-    </item>""")
-
-    rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
-  <channel>
-    <title>FedSpend Signal</title>
-    <link>{html.escape(base_url or NEWSLETTER_URL)}</link>
-    <description>Daily high-signal U.S. Defense, Space, Cyber, and AI federal contracts.</description>
-{''.join(rss_items)}
-  </channel>
-</rss>"""
-    with open(os.path.join(DOCS_DIR, "rss.xml"), "w", encoding="utf-8") as f:
-        f.write(rss_xml)
-
-    if base_url:
-        urls = [
-            f"  <url><loc>{base_url}/</loc></url>",
-            f"  <url><loc>{base_url}/digest.html</loc></url>",
-        ]
-        for s in signals:
-            urls.append(f"  <url><loc>{base_url}/signals/{s['slug']}.html</loc></url>")
-        sitemap = (
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "\n".join(urls)
-            + "\n</urlset>"
+    latest_link = f"{base_url}/signals/{latest['slug']}.html" if (latest and base_url) else NEWSLETTER_URL
+    x_copy = ""
+    download_btn = ""
+    if latest:
+        base_x = ascii_clean(
+            latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
         )
-        with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
-            f.write(sitemap)
+        tags = smart_hashtags(latest)
+        x_copy = f"{base_x}\n\nReceipt: {latest_link}\n\n{tags}"
+        download_btn = f'<a class="btn btn-ghost" href="cards/{latest["slug"]}.png" download="{latest["slug"]}.png">DOWNLOAD CARD PNG ↓</a>'
 
-        robots = f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
-        with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
-            f.write(robots)
+    x_handles_query = "(from:DefenseNews OR from:SpaceNews_Inc OR from:BreakingDefense OR from:DefenseOne OR from:GovConWire) -filter:replies"
+    from urllib.parse import quote
+    x_search_url = f"https://x.com/search?q={quote(x_handles_query)}&f=live"
+
+    reply_boxes = []
+    for idx, s in enumerate(top5, 1):
+        amt = format_usd(s.get("amount", 0))
+        ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov")))
+        rec = ascii_clean(one_line(s.get("recipient", "contractor")))
+        buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", ""))))
+        r_text = f"Interesting parallel in official U.S. Treasury filings: {ag} just awarded {amt} to {rec} ({buys}). Real money is moving fast here."
+        rid = f"x-reply-{idx}"
+        reply_boxes.append(
+            f'<div class="box"><strong>REPLY #{idx} ({html.escape(amt)} · {html.escape(ag)})</strong>'
+            f'<pre id="{rid}" class="copy-box">{html.escape(r_text)}</pre>'
+            f'<div class="actions"><button class="btn btn-primary" onclick="copyBox(\'{rid}\', this, true)">COPY REPLY #{idx}</button></div></div>'
+        )
+
+    today_label = datetime.date.today().strftime("%b %d, %Y")
+    top5_total = format_usd(sum(float(s.get("amount", 0)) for s in top5))
+    nl_title = f"FedSpend Signal: {top5_total} in Fresh U.S. Defense, Space & AI Contracts ({today_label})"
+
+    html_parts = [
+        '<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;">',
+        f'<p style="font-size:15px;">Top newly signed $1M+ U.S. Defense, Space, AI &amp; Cyber contracts surfaced directly from official U.S. Treasury records ({html.escape(today_label)}). Zero fluff, only verified receipts.</p>',
+    ]
+    for s in top5:
+        link = f"{base_url}/signals/{s['slug']}.html" if base_url else official_award_url(s)
+        cat = html.escape(one_line(s.get("category", "DEFENSE / TECH")))
+        amt = html.escape(format_usd(s.get("amount", 0)))
+        rec = html.escape(one_line(s.get("recipient", "")))
+        ag = html.escape(one_line(s.get("sub_agency") or s.get("agency", "")))
+        buys = html.escape(one_line(s.get("what_it_buys", "")))
+        why = html.escape(one_line(s.get("why_it_matters", "")))
+        aid = html.escape(one_line(s.get("award_id", "")))
+        sdate = html.escape(one_line(s.get("start_date", "")))
+        html_parts.append(
+            '<div style="border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;">'
+            f'<p style="margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;">{cat} &bull; {amt}</p>'
+            f'<h3 style="margin:6px 0 8px 0;font-size:17px;color:#070B12;">{rec} &times; {ag}</h3>'
+            f'<p style="margin:0 0 8px 0;font-size:14px;"><strong>What it buys:</strong> {buys}</p>'
+            f'<p style="margin:0 0 8px 0;font-size:14px;"><strong>Why it matters:</strong> {why}</p>'
+            f'<p style="margin:0;font-size:12px;color:#64748B;">Award ID: {aid} | Signed: {sdate} | '
+            f'<a href="{html.escape(link)}" style="color:#059669;font-weight:bold;">View Receipt &rarr;</a></p>'
+            '</div>'
+        )
+    archive_link = html.escape(base_url or NEWSLETTER_URL)
+    html_parts.append(
+        '<p style="margin-top:22px;font-size:14px;">Explore every daily declassified receipt card in our live archive:<br>'
+        f'<a href="{archive_link}" style="color:#059669;font-weight:bold;">View Live FedSpend Radar &rarr;</a></p></div>'
+    )
+    nl_html_single = one_line("".join(html_parts))
+
+    copy_js = """
+    function copyBox(id, btn, singleLine) {
+      var text = document.getElementById(id).textContent || "";
+      if (singleLine) {
+        text = text.replace(/[\\r\\n]+/g, " ").trim();
+      }
+      function done() {
+        var old = btn.innerText;
+        btn.innerText = "COPIED!";
+        setTimeout(function() { btn.innerText = old; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }
+    }
+    """
+
+    top_cards = []
+    for rank, s in enumerate(top5, 1):
+        top_cards.append(f"""
+        <article class="card">
+          <div class="card-body">
+            <div class="pill">#{rank} · {html.escape(s['category'])} · SIGNAL {s['signal_score']}/100</div>
+            <h2><a href="signals/{s['slug']}.html">{format_usd(s['amount'])} — {html.escape(s['headline'])}</a></h2>
+            <div class="meta">{html.escape(s['recipient'])} · {html.escape(s['sub_agency'] or s['agency'])} · SIGNED {html.escape(s['start_date'])}</div>
+            <div class="box"><strong>WHAT IT BUYS</strong>{html.escape(s['what_it_buys'])}</div>
+            <div class="box amber"><strong>WHY IT MATTERS</strong>{html.escape(s['why_it_matters'])}</div>
+          </div>
+        </article>""")
+
+    digest_html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weekly Digest — FedSpend Signal</title>
+  <style>{BASE_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html"><span>●</span> FEDSPEND SIGNAL</a>
+      <nav class="nav">
+        <a href="index.html">LIVE RADAR</a>
+        <a href="rss.xml">RSS</a>
+        <a class="nav-cta" href="{NEWSLETTER_URL}" target="_blank" rel="noopener">SUBSCRIBE FREE</a>
+      </nav>
+    </header>
+    <h1>Top Contracts — Ready Weekly Brief</h1>
+    <p class="meta">Auto-compiled from the latest verified U.S. Treasury signals.</p>
+    <section class="card">
+      <div class="card-body">
+        <div class="pill">DAILY X REPLY-GUY SPRINT (2 MIN)</div>
+        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies</h2>
+        <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
+        <div class="actions">
+          <a class="btn btn-primary" href="{x_search_url}" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
+        </div>
+        {''.join(reply_boxes)}
+      </div>
+    </section>
+    {newsletter_funnel_html()}
+    {''.join(top_cards)}
+    <section class="card">
+      <div class="card-body">
+        <div class="pill">1-TAP PUBLISHING KIT</div>
+        <h2>Ready-to-Post Copy (X &amp; Beehiiv Mobile)</h2>
+        <div class="box">
+          <strong>LATEST X / SOCIAL ALERT</strong>
+          <pre id="x-copy" class="copy-box">{html.escape(x_copy)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('x-copy', this, false)">COPY X POST</button>
+            {download_btn}
+          </div>
+        </div>
+        <div class="box">
+          <strong>SUNDAY BEEHIIV TITLE (1-TAP)</strong>
+          <pre id="nl-title" class="copy-box">{html.escape(nl_title)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('nl-title', this, true)">COPY TITLE</button>
+          </div>
+        </div>
+        <div class="box amber">
+          <strong>SUNDAY BEEHIIV HTML SNIPPET (SINGLE-LINE FOR MOBILE /html)</strong>
+          <pre id="nl-copy" class="copy-box">{html.escape(nl_html_single)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('nl-copy', this, true)">COPY BEEHIIV HTML</button>
+            <a class="btn btn-ghost" href="https://app.beehiiv.com/" target="_blank" rel="noopener">OPEN BEEHIIV ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer>FedSpend Signal · Public Domain U.S. Treasury Intelligence</footer>
+  </div>
+  <script>{copy_js}</script>
+</body>
+</html>"""
+    with open(os.path.join(DOCS_DIR, "digest.html"), "w", encoding="utf-8") as f:
+        f.write(digest_html)
 
 
 def get_fernet(client_secret):
