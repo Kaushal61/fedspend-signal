@@ -1,41 +1,111 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>FedSpend Hub</title><style>
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>FedSpend Hub v2</title>
+<style>
 body{margin:0;background:#070b12;color:#f8fafc;font-family:monospace;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
-h2{margin:0;color:#10b981;font-size:16px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.row{display:flex;gap:6px}.row input{flex:1;min-width:0}
+h2{margin:0;color:#10b981;font-size:16px}
+.sub{font-size:11px;color:#94a3b8}
+.card{background:#0d1525;border:1px solid #1e293b;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:7px}
+details{background:#0d1525;border:1px solid #1e293b;border-radius:10px;padding:10px}
+details summary{cursor:pointer;color:#94a3b8;font-size:11px;font-weight:bold}
+.in{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.row{display:flex;gap:6px}.row input,.row select{flex:1;min-width:0}
 button,a.b{padding:10px 6px;border:0;border-radius:8px;font-weight:bold;font-size:12px;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box}
 .p{background:#10b981;color:#04110b}.s{background:#0f1d2e;color:#34d399;border:1px solid #1e293b}.d{background:#3f1d1d;color:#fca5a5}
-input,textarea{box-sizing:border-box;background:#0d1525;color:#fff;border:1px solid #334155;border-radius:8px;padding:8px;font-family:monospace;font-size:11px}
-textarea{height:160px}.st{font-size:11px;color:#94a3b8}</style></head><body>
-<h2>FedSpend Hub</h2><div id="ts" class="st"></div>
-<div class="row"><input id="tk" type="password" placeholder="github_pat_..."><button class="p" onclick="saveT()">SAVE</button><button class="d" onclick="clrT()">CLR</button></div>
-<div class="g"><button class="p" onclick="runs()">CHECK RUNS</button><button class="p" onclick="go()">RUN DAILY</button></div>
-<div class="g"><button class="s" onclick="fails()">FAIL DETAILS</button><button class="s" onclick="sig()">LATEST SIGNAL</button></div>
-<div class="g3"><a class="b s" href="digest.html">DIGEST</a><a class="b s" href="index.html">RADAR</a><a class="b s" href="https://gemini.google.com/app" target="_blank">GEMINI</a></div>
+input,select,textarea{box-sizing:border-box;background:#070b12;color:#fff;border:1px solid #334155;border-radius:8px;padding:8px;font-family:monospace;font-size:11px}
+textarea{width:100%;height:140px;resize:vertical}
+#pt{height:120px}
+</style>
+</head>
+<body>
+<h2>FedSpend Hub v2</h2>
+<div class="row">
+  <select id="rp" onchange="st()">
+    <option value="Kaushal61/fedspend-signal">Kaushal61/fedspend-signal</option>
+    <option value="Kaushal61/fedspend-vault">Kaushal61/fedspend-vault</option>
+  </select>
+</div>
+<div id="ts" class="sub"></div>
+<div class="card">
+  <div class="sub"><b>AUTO-PATCH</b> — Paste @PATCH &amp; tap button</div>
+  <textarea id="pt" placeholder="Paste // @PATCH:file block from Gemini..."></textarea>
+  <button class="p" onclick="applyPatch()">APPLY PATCH (AUTO-PUSH + CI)</button>
+</div>
+<div class="g">
+  <button class="p" onclick="runs()">CHECK RUNS</button>
+  <button class="p" onclick="go()">RUN DAILY</button>
+</div>
+<div class="g">
+  <button class="s" onclick="fails()">FAIL DETAILS</button>
+  <button class="s" onclick="sig()">LATEST SIGNAL</button>
+</div>
+<div class="g3">
+  <a class="b s" href="digest.html">DIGEST</a>
+  <a class="b s" href="index.html">RADAR</a>
+  <a class="b s" href="https://gemini.google.com/app" target="_blank">GEMINI</a>
+</div>
 <textarea id="out" placeholder="Status and error report..."></textarea>
-<div class="g"><button class="p" onclick="cpO(this)">COPY REPORT</button><button class="s" onclick="clrO()">CLEAR LOG</button></div>
-<input id="fp" placeholder="Repo path (e.g. engine.py)">
-<textarea id="fc" placeholder="File content for load or push..."></textarea>
-<div class="g3"><button class="s" onclick="loadF()">LOAD</button><button class="p" onclick="pushF()">PUSH</button><button class="s" onclick="cpF(this)">COPY FILE</button></div>
-<div class="g"><a class="b s" href="https://github.com/Kaushal61/fedspend-signal" target="_blank">REPO</a><a class="b s" href="https://github.com/Kaushal61/fedspend-signal/actions" target="_blank">ACTIONS</a></div>
+<div class="g">
+  <button class="p" onclick="cpO(this)">COPY REPORT</button>
+  <button class="s" onclick="clrO()">CLEAR LOG</button>
+</div>
+<details>
+  <summary>Whole File Push / Load (New file or full overwrite)</summary>
+  <div class="in">
+    <input id="fp" placeholder="Repo path (e.g. generate_pack.py)">
+    <textarea id="fc" placeholder="Full file content..."></textarea>
+    <div class="g3">
+      <button class="s" onclick="loadF()">LOAD</button>
+      <button class="p" onclick="pushF()">PUSH</button>
+      <button class="s" onclick="cpF(this)">COPY FILE</button>
+    </div>
+  </div>
+</details>
+<details>
+  <summary>GitHub Token (Saved locally)</summary>
+  <div class="in">
+    <div class="row">
+      <input id="tk" type="password" placeholder="github_pat_...">
+      <button class="p" onclick="saveT()">SAVE</button>
+      <button class="d" onclick="clrT()">CLR</button>
+    </div>
+  </div>
+</details>
+<div class="g">
+  <a id="lnkRepo" class="b s" href="https://github.com/Kaushal61/fedspend-signal" target="_blank">REPO</a>
+  <a id="lnkAct" class="b s" href="https://github.com/Kaushal61/fedspend-signal/actions" target="_blank">ACTIONS</a>
+</div>
 <script>
-const R="https://api.github.com/repos/Kaushal61/fedspend-signal",WF=454599402,NL=String.fromCharCode(10),el=i=>document.getElementById(i);
+const WF=454599402,NL="\n",el=i=>document.getElementById(i);
+const repo=()=>el("rp").value;
+const api=()=>"https://api.github.com/repos/"+repo();
 const T=()=>localStorage.getItem("fs_pat")||"";
-const st=()=>el("ts").textContent=T()?"PAT: Saved locally":"PAT: Missing - paste above and SAVE";
-const lg=m=>{const o=el("out");o.value+=(o.value?NL:"")+m;o.scrollTop=o.scrollHeight};
+const st=()=>{el("ts").textContent=T()?"PAT: Saved locally":"PAT: Missing — open Token section below";el("lnkRepo").href="https://github.com/"+repo();el("lnkAct").href="https://github.com/"+repo()+"/actions";};
+const lg=m=>{const o=el("out");o.value+=(o.value?NL:"")+m;o.scrollTop=o.scrollHeight;};
 const hd=()=>({Authorization:"Bearer "+T(),Accept:"application/vnd.github+json","Content-Type":"application/json"});
-const rq=async(u,o={})=>{if(!T()){lg("PAT missing");return{s:0,d:{}}}const r=await fetch(R+u,{...o,headers:hd()});return{s:r.status,d:await r.json().catch(()=>({}))}};
-const ep=p=>p.trim().replace(new RegExp("^/+"),"").split("/").map(encodeURIComponent).join("/");
-const b64=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=4096)b+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(b)};
+const rq=async(u,o={})=>{if(!T()){lg("PAT missing");return{s:0,d:{}}}const r=await fetch(api()+u,{...o,headers:hd()});return{s:r.status,d:await r.json().catch(()=>({}))};};
+const ep=p=>p.trim().replace(/^\/+/,"").split("/").map(encodeURIComponent).join("/");
+const b64=s=>{const u=new TextEncoder().encode(s);let b="";for(let i=0;i<u.length;i+=4096)b+=String.fromCharCode(...u.subarray(i,i+4096));return btoa(b);};
 const ub=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/[^A-Za-z0-9+/=]/g,"")),c=>c.charCodeAt(0)));
-const saveT=()=>{const v=el("tk").value.trim();if(!v)return;localStorage.setItem("fs_pat",v);el("tk").value="";st();lg("PAT saved");runs()};
-const clrT=()=>{localStorage.removeItem("fs_pat");st();lg("PAT cleared")};
-const cp=(id,b)=>{const e=el(id),v=e.value;if(!v)return;const d=()=>{const o=b.textContent;b.textContent="COPIED!";setTimeout(()=>b.textContent=o,1200)};if(navigator.clipboard)navigator.clipboard.writeText(v).then(d).catch(()=>{e.select();document.execCommand("copy");d()});else{e.select();document.execCommand("copy");d()}};
+const saveT=()=>{const v=el("tk").value.trim();if(!v)return;localStorage.setItem("fs_pat",v);el("tk").value="";st();lg("PAT saved");runs();};
+const clrT=()=>{localStorage.removeItem("fs_pat");st();lg("PAT cleared");};
+const cp=(id,b)=>{const e=el(id),v=e.value;if(!v)return;const d=()=>{const o=b.textContent;b.textContent="COPIED!";setTimeout(()=>b.textContent=o,1200);};if(navigator.clipboard)navigator.clipboard.writeText(v).then(d).catch(()=>{e.select();document.execCommand("copy");d();});else{e.select();document.execCommand("copy");d();}};
 const cpO=b=>cp("out",b),cpF=b=>cp("fc",b),clrO=()=>el("out").value="";
-const runs=async()=>{const r=await rq("/actions/runs?per_page=8");lg("--- RUNS ("+r.s+") ---");for(const x of(r.d.workflow_runs||[]))lg(x.name+" | "+x.status+" | "+(x.conclusion||"run")+" | "+String(x.created_at||"").slice(11,19)+"Z")};
-const go=async()=>{lg("Dispatching daily_signal...");const r=await rq("/actions/workflows/"+WF+"/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});lg("DISPATCH="+r.s+(r.d.message?" "+r.d.message:""));if(r.s===204||r.s===200)setTimeout(runs,8000)};
-const fails=async()=>{const r=await rq("/actions/runs?per_page=10");const f=(r.d.workflow_runs||[]).filter(x=>x.conclusion==="failure").slice(0,2);if(!f.length){lg("No recent failures");return}for(const x of f){lg("FAIL "+x.name+" ("+x.id+")");const j=await rq("/actions/runs/"+x.id+"/jobs");for(const jb of(j.d.jobs||[]).filter(z=>z.conclusion==="failure")){lg(" JOB: "+jb.name+" steps="+((jb.steps||[]).filter(s=>s.conclusion==="failure").map(s=>s.name).join(",")||"none"));const a=await rq("/check-runs/"+jb.id+"/annotations");if(a.s===200&&Array.isArray(a.d)&&a.d.length)for(const m of a.d)lg(" L"+m.start_line+": "+m.message);else lg(" annot="+a.s+(a.d.message?" "+a.d.message:""))}}};
-const sig=async()=>{try{const d=await fetch("data.json?t="+Date.now()).then(r=>r.json());const s=d[0];lg(s?"LATEST: "+s.start_date+" | "+s.amount+" | "+s.recipient+" | "+s.headline:"EMPTY")}catch(e){lg("SIG ERR "+e)}};
-const loadF=async()=>{const p=el("fp").value.trim();if(!p){lg("Enter path");return}const r=await rq("/contents/"+ep(p));if(r.s!==200||!r.d.content){lg("GET "+p+" ERR "+r.s);return}el("fc").value=ub(r.d.content);lg("LOADED "+p+" sha="+r.d.sha.slice(0,7))};
-const pushF=async()=>{const p=el("fp").value.trim(),c=el("fc").value;if(!p||!c){lg("Path/content empty");return}if(!confirm("Push "+p+" to main?"))return;const g=await rq("/contents/"+ep(p));const bd={message:"Hub update "+p,content:b64(c)};if(g.s===200&&g.d.sha)bd.sha=g.d.sha;else if(g.s!==404){lg("SHA ERR "+g.s);return}const r=await rq("/contents/"+ep(p),{method:"PUT",body:JSON.stringify(bd)});lg("PUT "+p+"="+r.s+(r.d.commit?" "+r.d.commit.sha.slice(0,7):"")+(r.d.message?" "+r.d.message:""));if(r.s===200||r.s===201)setTimeout(runs,10000)};
+const runs=async()=>{const r=await rq("/actions/runs?per_page=8");lg("--- RUNS "+repo()+" ("+r.s+") ---");for(const x of(r.d.workflow_runs||[]))lg(x.name+" | "+x.status+" | "+(x.conclusion||"run")+" | "+String(x.created_at||"").slice(11,19)+"Z");};
+const go=async()=>{if(!repo().endsWith("/fedspend-signal")){lg("Switch repo to fedspend-signal first");return;}lg("Dispatching daily_signal...");const r=await rq("/actions/workflows/"+WF+"/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});lg("DISPATCH="+r.s+(r.d.message?" "+r.d.message:""));if(r.s===204||r.s===200)setTimeout(runs,8000);};
+const fails=async()=>{const r=await rq("/actions/runs?per_page=10");const f=(r.d.workflow_runs||[]).filter(x=>x.conclusion==="failure").slice(0,2);if(!f.length){lg("No recent failures");return;}for(const x of f){lg("FAIL "+x.name+" ("+x.id+")");const j=await rq("/actions/runs/"+x.id+"/jobs");for(const jb of(j.d.jobs||[]).filter(z=>z.conclusion==="failure")){lg(" JOB: "+jb.name+" steps="+((jb.steps||[]).filter(s=>s.conclusion==="failure").map(s=>s.name).join(",")||"none"));const a=await rq("/check-runs/"+jb.id+"/annotations");if(a.s===200&&Array.isArray(a.d)&&a.d.length)for(const m of a.d)lg(" L"+m.start_line+": "+m.message);else lg(" annot="+a.s+(a.d.message?" "+a.d.message:""));}}};
+const sig=async()=>{try{const d=await fetch("data.json?t="+Date.now()).then(r=>r.json());const s=d[0];lg(s?"LATEST: "+s.start_date+" | "+s.amount+" | "+s.recipient+" | "+s.headline:"EMPTY");}catch(e){lg("SIG ERR "+e);}};
+const loadF=async()=>{const p=el("fp").value.trim();if(!p){lg("Enter path");return;}const r=await rq("/contents/"+ep(p));if(r.s!==200||!r.d.content){lg("GET "+p+" ERR "+r.s);return;}el("fc").value=ub(r.d.content);lg("LOADED "+p+" sha="+r.d.sha.slice(0,7));};
+const pushF=async()=>{const p=el("fp").value.trim(),c=el("fc").value;if(!p||!c){lg("Path/content empty");return;}if(!confirm("Push "+p+" to "+repo()+"?"))return;const g=await rq("/contents/"+ep(p));const bd={message:"Hub update "+p,content:b64(c)};if(g.s===200&&g.d.sha)bd.sha=g.d.sha;else if(g.s!==404){lg("SHA ERR "+g.s);return;}const r=await rq("/contents/"+ep(p),{method:"PUT",body:JSON.stringify(bd)});lg("PUT "+p+"="+r.s+(r.d.commit?" "+r.d.commit.sha.slice(0,7):"")+(r.d.message?" "+r.d.message:""));if(r.s===200||r.s===201)setTimeout(runs,10000);};
+const parsePatches=txt=>{const lines=txt.replace(/\r\n/g,NL).replace(/\r/g,NL).split(NL);const out=[];let cur=null,md=null;for(const ln of lines){const t=ln.trim();if(t.startsWith("// @PATCH:")){cur={file:t.slice(10).trim(),find:[],rep:[]};md=null;continue;}if(!cur)continue;if(t==="// @FIND"){md="find";continue;}if(t==="// @REPLACE"){md="rep";continue;}if(t==="// @END:PATCH"){out.push({file:cur.file,find:cur.find.join(NL),rep:cur.rep.join(NL)});cur=null;md=null;continue;}if(md==="find")cur.find.push(ln);else if(md==="rep")cur.rep.push(ln);}return out;};
+const applyPatch=async()=>{const txt=el("pt").value;if(!txt.trim()){lg("Patch box empty");return;}const list=parsePatches(txt);if(!list.length){lg("No valid // @PATCH block found");return;}const grp={};for(const p of list){if(!p.file){lg("Missing file name after @PATCH:");return;}if(!p.find){lg("Empty @FIND in "+p.file);return;}(grp[p.file]=grp[p.file]||[]).push(p);}for(const file of Object.keys(grp)){lg("1. Reading "+file+"...");const g=await rq("/contents/"+ep(file));if(g.s!==200||!g.d.content){lg("GET "+file+" ERR "+g.s+(g.d.message?" "+g.d.message:""));return;}let cur=ub(g.d.content).replace(/\r\n/g,NL);const edits=grp[file];for(let i=0;i<edits.length;i++){const e=edits[i],pos=cur.indexOf(e.find);if(pos<0){lg("MISMATCH #"+(i+1)+" in "+file+": "+e.find.slice(0,60).replace(/\n/g," / "));const kw=e.find.trim().split(/[\s(=]+/)[0];const ls=cur.split(NL);const hit=ls.findIndex(v=>kw&&v.includes(kw));if(hit>=0){lg("--- Context near "+kw+" ---");for(let j=Math.max(0,hit-2);j<Math.min(ls.length,hit+14);j++)lg((j+1)+":"+ls[j]);}return;}if(cur.indexOf(e.find,pos+1)>=0){lg("DUPLICATE #"+(i+1)+" (>1 match) in "+file+" — aborted");return;}cur=cur.slice(0,pos)+e.rep+cur.slice(pos+e.find.length);lg("Matched #"+(i+1)+"/"+edits.length+" OK");}lg("2. Pushing "+file+"...");const pu=await rq("/contents/"+ep(file),{method:"PUT",body:JSON.stringify({message:"Auto-patch "+file+" ("+edits.length+" edits)",content:b64(cur),sha:g.d.sha})});lg("PUT "+file+"="+pu.s+(pu.d.commit?" "+pu.d.commit.sha.slice(0,7):"")+(pu.d.message?" "+pu.d.message:""));if(pu.s!==200&&pu.s!==201)return;if(file==="engine.py"&&repo().endsWith("/fedspend-signal")&&pu.d.commit&&pu.d.commit.sha){const csha=pu.d.commit.sha;lg("3. Waiting for Python Compile Gate...");let done=false;for(let k=0;k<10;k++){await new Promise(z=>setTimeout(z,5000));const rn=await rq("/actions/runs?per_page=10");const pc=(rn.d.workflow_runs||[]).find(x=>x.head_sha===csha&&/compile/i.test(x.name));if(pc&&pc.status==="completed"){lg("PY_COMPILE="+pc.conclusion);done=true;if(pc.conclusion==="success"){const dis=await rq("/actions/workflows/"+WF+"/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});lg("DAILY DISPATCH="+dis.s);setTimeout(runs,10000);}else{await fails();}break;}}if(!done)lg("CI still running — tap CHECK RUNS");}}el("pt").value="";};
 st();if(T())runs();
-</script></body></html>
+</script>
+</body>
+</html>
