@@ -1,5 +1,24 @@
 [
   {
+    "slug": "70sbur27f00000027",
+    "award_id": "70SBUR27F00000027",
+    "internal_id": "CONT_AWD_70SBUR27F00000027_7003_NNG15SD27B_8000",
+    "recipient": "V3GATE, LLC",
+    "amount": 1164605.0,
+    "agency": "Department of Homeland Security",
+    "sub_agency": "U.S. Citizenship and Immigration Services",
+    "start_date": "2026-12-14",
+    "description": "CID SEEKS TO PROCURE 205 PORTABLE, SECURE, AND RUGGED INTERVIEW-RECORDING KITS TO INCLUDE HARDWARE, MAINTENANCE, AND SOFTWARE, TO CAPTURE, PRESERVE, AND SECURELY MANAGE VIDEO AND AUDIO EVIDENCE DURING CRIMINAL INVESTIGATIONS.",
+    "category": "DHS / CYBER INVESTIGATIVE",
+    "headline": "USCIS Deploys Secure Portable Interview-Recording Kits for Criminal Probes",
+    "what_it_buys": "205 portable, secure, rugged interview-recording kits with hardware and software for criminal investigations.",
+    "why_it_matters": "Crucial capability upgrade for field operatives ensuring tamper-proof audio/video evidence preservation during federal investigations.",
+    "signal_score": 85,
+    "x_post": "DHS USCIS awards V3Gate, LLC $1.2M for 205 portable, secure, and rugged interview-recording kits to capture and preserve criminal investigation evidence.",
+    "x_posted": false,
+    "published_utc": "2026-12-21 18:33 UTC"
+  },
+  {
     "slug": "fa850726cb004",
     "award_id": "FA850726CB004",
     "internal_id": "CONT_AWD_FA850726CB004_9700_-NONE-_-NONE-",
