@@ -594,18 +594,35 @@ def build_digest_page(signals, base_url):
     from urllib.parse import quote
     x_search_url = f"https://x.com/search?q={quote(x_handles_query)}&f=live"
 
+    def cap_x(txt, limit=250):
+        txt = one_line(txt)
+        if len(txt) <= limit:
+            return txt
+        cut = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-(")
+        return cut + "..."
+
+    reply_templates = [
+        lambda amt, ag, rec, buys: f"Follow the money: {ag} just put {amt} with {rec} for {buys}.",
+        lambda amt, ag, rec, buys: f"New Treasury filing backs this up - {rec} landed {amt} from {ag} ({buys}).",
+        lambda amt, ag, rec, buys: f"{amt} signal worth watching: {ag} contracted {rec} on {buys}.",
+        lambda amt, ag, rec, buys: f"Quietly signed: {rec} won {amt} ({ag}) tied to {buys}. Budget shift is real.",
+        lambda amt, ag, rec, buys: f"Hard receipt from USASpending: {ag} -> {rec}, {amt} for {buys}.",
+    ]
     reply_boxes = []
     for idx, s in enumerate(top5, 1):
         amt = format_usd(s.get("amount", 0))
-        ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov")))
-        rec = ascii_clean(one_line(s.get("recipient", "contractor")))
-        buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", ""))))
-        r_text = f"Interesting parallel in official U.S. Treasury filings: {ag} just awarded {amt} to {rec} ({buys}). Real money is moving fast here."
+        ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov")))[:42]
+        rec = ascii_clean(one_line(s.get("recipient", "contractor")))[:42]
+        buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", "")))).rstrip(".")[:110]
+        r_text = cap_x(reply_templates[(idx - 1) % 5](amt, ag, rec, buys), 250)
         rid = f"x-reply-{idx}"
         reply_boxes.append(
-            f'<div class="box"><strong>REPLY #{idx} ({html.escape(amt)} · {html.escape(ag)})</strong>'
+            f'<div class="box" id="x-card-{idx}"><strong>REPLY #{idx} ({html.escape(amt)} · {len(r_text)}/280 chars)</strong>'
             f'<pre id="{rid}" class="copy-box">{html.escape(r_text)}</pre>'
-            f'<div class="actions"><button class="btn btn-primary" onclick="copyBox(\'{rid}\', this, true)">COPY REPLY #{idx}</button></div></div>'
+            f'<div class="actions">'
+            f'<button class="btn btn-primary" onclick="copyBox(\'{rid}\', this, true); markReply({idx});">COPY #{idx}</button>'
+            f'<button class="btn btn-ghost" id="x-tick-{idx}" onclick="toggleReply({idx})">&#9744; MARK DONE</button>'
+            f'</div></div>'
         )
     today_label = datetime.date.today().strftime("%b %d, %Y")
     top5_total = format_usd(sum(float(s.get("amount", 0)) for s in top5))
@@ -674,6 +691,22 @@ def build_digest_page(signals, base_url):
         done();
       }
     }
+    var xKey = "fs_x_done_" + new Date().toISOString().slice(0, 10);
+    function getDone() { try { return JSON.parse(localStorage.getItem(xKey) || "{}"); } catch(e) { return {}; } }
+    function paintDone() {
+      var d = getDone(), cnt = 0;
+      for (var i = 1; i <= 5; i++) {
+        var b = document.getElementById("x-tick-" + i);
+        if (!b) continue;
+        if (d[i]) { cnt++; b.innerText = "✓ DONE"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
+        else { b.innerText = "☐ MARK DONE"; b.style.borderColor = ""; b.style.color = ""; }
+      }
+      var p = document.getElementById("x-prog");
+      if (p) p.innerText = cnt + "/5";
+    }
+    function markReply(i) { var d = getDone(); d[i] = true; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
+    function toggleReply(i) { var d = getDone(); d[i] = !d[i]; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
+    paintDone();
     """
 
     top_cards = []
@@ -712,7 +745,7 @@ def build_digest_page(signals, base_url):
     <section class="card">
       <div class="card-body">
         <div class="pill">DAILY X REPLY-GUY SPRINT (2 MIN)</div>
-        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies</h2>
+        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies (<span id="x-prog">0/5</span> Done)</h2>
         <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
         <div class="actions">
           <a class="btn btn-primary" href="{x_search_url}" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
