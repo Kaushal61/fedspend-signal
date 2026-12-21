@@ -611,10 +611,18 @@ def build_digest_page(signals, base_url):
     reply_boxes = []
     for idx, s in enumerate(top5, 1):
         amt = format_usd(s.get("amount", 0))
-        ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov")))[:42]
-        rec = ascii_clean(one_line(s.get("recipient", "contractor")))[:42]
-        buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", "")))).rstrip(".")[:110]
-        r_text = cap_x(reply_templates[(idx - 1) % 5](amt, ag, rec, buys), 250)
+        raw_ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov"))).replace("National Aeronautics and Space Administration", "NASA").replace("Transportation Security Administration", "TSA")
+        ag = raw_ag if len(raw_ag) <= 38 else raw_ag[:38].rsplit(" ", 1)[0].rstrip(" ,;:-(")
+        raw_rec = ascii_clean(one_line(s.get("recipient", "contractor")))
+        rec = raw_rec if len(raw_rec) <= 36 else raw_rec[:36].rsplit(" ", 1)[0].rstrip(" ,;:-(")
+        tmpl = reply_templates[(idx - 1) % 5]
+        room = max(70, 248 - len(tmpl(amt, ag, rec, "")))
+        raw_buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", "")))).rstrip(".")
+        buys = raw_buys if len(raw_buys) <= room else raw_buys[:room].rsplit(" ", 1)[0].rstrip(" ,;:-(")
+        buys = re.sub(r"\s+(?:for|on|of|to|in|the|a|an|and|with|from)$", "", buys, flags=re.I)
+        if buys.count("(") > buys.count(")"):
+            buys = buys.rsplit("(", 1)[0].rstrip(" ,;:-")
+        r_text = cap_x(tmpl(amt, ag, rec, buys), 250)
         rid = f"x-reply-{idx}"
         reply_boxes.append(
             f'<div class="box" id="x-card-{idx}"><strong>REPLY #{idx} ({html.escape(amt)} · {len(r_text)}/280 chars)</strong>'
