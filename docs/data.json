@@ -1,5 +1,24 @@
 [
   {
+    "slug": "80msfc27p0001",
+    "award_id": "80MSFC27P0001",
+    "internal_id": "CONT_AWD_80MSFC27P0001_8000_-NONE-_-NONE-",
+    "recipient": "CONCURRENT REAL-TIME, INC.",
+    "amount": 1006395.0,
+    "agency": "National Aeronautics and Space Administration",
+    "sub_agency": "National Aeronautics and Space Administration",
+    "start_date": "2026-11-15",
+    "description": "NASA/ MSFC REQUIRES 20 IT SOFTWARE AND RACKMOUNT PACKAGES INCLUDING NIGHTSTAR TOOLS, IHAWK SYSTEMS, AND REDHAWK LINUX MAINTENANCE FOR MPCV DEVELOPMENT AND REAL-TIME SYSTEM TROUBLESHOOTING IN INTEGRATE AVIONICS TEST FACILITIES LABS.",
+    "category": "SPACE & AVIONICS",
+    "headline": "NASA MSFC Procures Real-Time Systems for MPCV Avionics Labs",
+    "what_it_buys": "20 IT software and rackmount packages including Nightstar tools, iHawk systems, and RedHawk Linux maintenance for MPCV labs.",
+    "why_it_matters": "Provides critical real-time simulation and avionics testing infrastructure supporting Orion/MPCV deep space exploration development.",
+    "signal_score": 93,
+    "x_post": "NASA MSFC awards $1.0M to Concurrent Real-Time for RedHawk Linux and iHawk systems to support MPCV avionics test lab troubleshooting.",
+    "x_posted": false,
+    "published_utc": "2026-12-21 08:13 UTC"
+  },
+  {
     "slug": "80hqtr27c0007",
     "award_id": "80HQTR27C0007",
     "internal_id": "CONT_AWD_80HQTR27C0007_8000_-NONE-_-NONE-",
