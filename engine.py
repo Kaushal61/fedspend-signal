@@ -590,6 +590,23 @@ def build_digest_page(signals, base_url):
         x_copy = f"{base_x}\n\nReceipt: {latest_link}\n\n{tags}"
         download_btn = f'<a class="btn btn-ghost" href="cards/{latest["slug"]}.png" download="{latest["slug"]}.png">DOWNLOAD CARD PNG ↓</a>'
 
+    x_handles_query = "(from:DefenseNews OR from:SpaceNews_Inc OR from:BreakingDefense OR from:DefenseOne OR from:GovConWire) -filter:replies"
+    from urllib.parse import quote
+    x_search_url = f"https://x.com/search?q={quote(x_handles_query)}&f=live"
+
+    reply_boxes = []
+    for idx, s in enumerate(top5, 1):
+        amt = format_usd(s.get("amount", 0))
+        ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov")))
+        rec = ascii_clean(one_line(s.get("recipient", "contractor")))
+        buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", ""))))
+        r_text = f"Interesting parallel in official U.S. Treasury filings: {ag} just awarded {amt} to {rec} ({buys}). Real money is moving fast here."
+        rid = f"x-reply-{idx}"
+        reply_boxes.append(
+            f'<div class="box"><strong>REPLY #{idx} ({html.escape(amt)} · {html.escape(ag)})</strong>'
+            f'<pre id="{rid}" class="copy-box">{html.escape(r_text)}</pre>'
+            f'<div class="actions"><button class="btn btn-primary" onclick="copyBox(\'{rid}\', this, true)">COPY REPLY #{idx}</button></div></div>'
+        )
     today_label = datetime.date.today().strftime("%b %d, %Y")
     top5_total = format_usd(sum(float(s.get("amount", 0)) for s in top5))
     nl_title = f"FedSpend Signal: {top5_total} in Fresh U.S. Defense, Space & AI Contracts ({today_label})"
@@ -692,6 +709,17 @@ def build_digest_page(signals, base_url):
     </header>
     <h1>Top Contracts — Ready Weekly Brief</h1>
     <p class="meta">Auto-compiled from the latest verified U.S. Treasury signals.</p>
+    <section class="card">
+      <div class="card-body">
+        <div class="pill">DAILY X REPLY-GUY SPRINT (2 MIN)</div>
+        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies</h2>
+        <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
+        <div class="actions">
+          <a class="btn btn-primary" href="{x_search_url}" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
+        </div>
+        {''.join(reply_boxes)}
+      </div>
+    </section>
     {newsletter_funnel_html()}
     {''.join(top_cards)}
     <section class="card">
@@ -990,53 +1018,7 @@ def build_site(signals):
     <section class="card">
       <div class="card-body">
         <div class="pill">DAILY X REPLY-GUY SPRINT (2 MIN)</div>
-        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies</h2>
-        <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
-        <div class="actions">
-          <a class="btn btn-primary" href="{x_search_url}" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
-        </div>
-        {''.join(reply_boxes)}
-      </div>
-    </section>
-    {newsletter_funnel_html()}
-    {''.join(top_cards)}
-    <section class="card">
-      <div class="card-body">
-        <div class="pill">1-TAP PUBLISHING KIT</div>
-        <h2>Ready-to-Post Copy (X &amp; Beehiiv Mobile)</h2>
-        <div class="box">
-          <strong>LATEST X / SOCIAL ALERT</strong>
-          <pre id="x-copy" class="copy-box">{html.escape(x_copy)}</pre>
-          <div class="actions">
-            <button class="btn btn-primary" onclick="copyBox('x-copy', this, false)">COPY X POST</button>
-            {download_btn}
-          </div>
-        </div>
-        <div class="box">
-          <strong>SUNDAY BEEHIIV TITLE (1-TAP)</strong>
-          <pre id="nl-title" class="copy-box">{html.escape(nl_title)}</pre>
-          <div class="actions">
-            <button class="btn btn-primary" onclick="copyBox('nl-title', this, true)">COPY TITLE</button>
-          </div>
-        </div>
-        <div class="box amber">
-          <strong>SUNDAY BEEHIIV HTML SNIPPET (SINGLE-LINE FOR MOBILE /html)</strong>
-          <pre id="nl-copy" class="copy-box">{html.escape(nl_html_single)}</pre>
-          <div class="actions">
-            <button class="btn btn-primary" onclick="copyBox('nl-copy', this, true)">COPY BEEHIIV HTML</button>
-            <a class="btn btn-ghost" href="https://app.beehiiv.com/" target="_blank" rel="noopener">OPEN BEEHIIV ↗</a>
-          </div>
-        </div>
-      </div>
-    </section>
-    <footer>FedSpend Signal · Public Domain U.S. Treasury Intelligence</footer>
-  </div>
-  <script>{copy_js}</script>
-</body>
-</html>"""
-    with open(os.path.join(DOCS_DIR, "digest.html"), "w", encoding="utf-8") as f:
-        f.write(digest_html)
-
+build_digest_page(signals, base_url)
 
 def get_fernet(client_secret):
     key = base64.urlsafe_b64encode(hashlib.sha256(client_secret.encode("utf-8")).digest())
