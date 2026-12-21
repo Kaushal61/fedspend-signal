@@ -1,5 +1,24 @@
 [
   {
+    "slug": "fa882326fb002",
+    "award_id": "FA882326FB002",
+    "internal_id": "CONT_AWD_FA882326FB002_9700_FA880820D0002_9700",
+    "recipient": "L3 TECHNOLOGIES, INC.",
+    "amount": 10200000.0,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Air Force",
+    "start_date": "2026-09-30",
+    "description": "SUSTAINING ENGINEERING OF THE FORM FACTOR MODEMS.",
+    "category": "DEFENSE / TECH",
+    "headline": "L3Harris secures Air Force sustaining engineering for form factor modems",
+    "what_it_buys": "Sustaining engineering and technical support for advanced form factor modems utilized by the Air Force.",
+    "why_it_matters": "Maintains cryptographic and tactical communication resilience across airborne defense platforms.",
+    "signal_score": 87,
+    "x_post": "Air Force awards L3 Technologies $10.2M for sustaining engineering of critical form factor modems. Securing tactical comms infrastructure.",
+    "x_posted": false,
+    "published_utc": "2026-12-21 22:07 UTC"
+  },
+  {
     "slug": "w9127s26fa179",
     "award_id": "W9127S26FA179",
     "internal_id": "CONT_AWD_W9127S26FA179_9700_W912BV25D0040_9700",
