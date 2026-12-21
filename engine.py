@@ -854,7 +854,7 @@ def build_site(signals):
         f.write(index_html)
 
     def build_digest_page(signals, base_url):
-    top5 = sorted(signals[:14], key=lambda x: (x.get("signal_score", 0), x.get("amount", 0)), reverse=True)[:5]
+        top5 = sorted(signals[:14], key=lambda x: (x.get("signal_score", 0), x.get("amount", 0)), reverse=True)[:5]
     latest = signals[0] if signals else None
 
     latest_link = f"{base_url}/signals/{latest['slug']}.html" if (latest and base_url) else NEWSLETTER_URL
