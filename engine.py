@@ -14,7 +14,13 @@ from PIL import Image, ImageDraw, ImageFont
 USASPENDING_URL = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
 NEWSLETTER_URL = "https://fedspendsignal.beehiiv.com/"
 SUBSCRIBE_URL = "https://fedspendsignal.beehiiv.com/subscribe"
+GUMROAD_URL = "https://koushalmishra.gumroad.com/l/fedspend-top50-csv"
 GSC_VERIFICATION = "RO61yxQ0YIZpVJYKlrSABD1hstE3EX-wQx9xTbqR4Tg"
+
+# Issue #3+ Affiliate / Sponsor slot (stays hidden until URL + text are set)
+AFFILIATE_LABEL = ""
+AFFILIATE_TEXT = ""
+AFFILIATE_URL = ""
 
 DOCS_DIR = "docs"
 CARDS_DIR = os.path.join(DOCS_DIR, "cards")
@@ -590,9 +596,11 @@ def build_digest_page(signals, base_url):
         x_copy = f"{base_x}\n\nReceipt: {latest_link}\n\n{tags}"
         download_btn = f'<a class="btn btn-ghost" href="cards/{latest["slug"]}.png" download="{latest["slug"]}.png">DOWNLOAD CARD PNG ↓</a>'
 
-    x_handles_query = "(from:DefenseNews OR from:SpaceNews_Inc OR from:BreakingDefense OR from:DefenseOne OR from:GovConWire) -filter:replies"
     from urllib.parse import quote
-    x_search_url = f"https://x.com/search?q={quote(x_handles_query)}&f=live"
+    x_handles_query = "(from:DefenseNews OR from:SpaceNews_Inc OR from:BreakingDefense OR from:DefenseOne OR from:GovConWire) -filter:replies -filter:retweets"
+    x_search_url = f"https://x.com/search?q={quote(x_handles_query)}&src=typed_query&f=live"
+    x_buyer_query = '("SAM.gov" OR "USASpending" OR "GovCon") (tracking OR scraping OR CSV OR spreadsheet OR pipeline OR subcontracting) -crypto -airdrop -filter:retweets lang:en'
+    x_buyer_url = f"https://x.com/search?q={quote(x_buyer_query)}&src=typed_query&f=live"
 
     def cap_x(txt, limit=250):
         txt = one_line(txt)
@@ -662,22 +670,84 @@ def build_digest_page(signals, base_url):
             '</div>'
         )
     archive_link = html.escape(base_url or NEWSLETTER_URL)
+    aff_html = ""
+    if AFFILIATE_URL.strip() and AFFILIATE_TEXT.strip():
+        aff_lbl = html.escape(AFFILIATE_LABEL.strip() or "SPONSORED TOOL")
+        aff_txt = html.escape(AFFILIATE_TEXT.strip())
+        aff_url = html.escape(AFFILIATE_URL.strip())
+        aff_html = (
+            '<div style="background:#F1F5F9;border-left:4px solid #F59E0B;padding:12px 14px;margin-top:14px;border-radius:6px;">'
+            f'<p style="margin:0 0 4px 0;font-size:11px;font-weight:bold;color:#B45309;text-transform:uppercase;">{aff_lbl}</p>'
+            f'<p style="margin:0;font-size:13px;color:#1E293B;">{aff_txt} '
+            f'<a href="{aff_url}" style="color:#059669;font-weight:bold;">Check it out &rarr;</a></p></div>'
+        )
     html_parts.append(
         '<p style="margin-top:22px;font-size:14px;">Explore every daily declassified receipt card in our live archive:<br>'
-        f'<a href="{archive_link}" style="color:#059669;font-weight:bold;">View Live FedSpend Radar &rarr;</a></p><div style="background:#0f1d2e;border:1px solid #10b981;border-radius:8px;padding:14px 16px;margin-top:18px;color:#f8fafc;"><p style="margin:0 0 6px 0;font-size:12px;font-weight:bold;color:#34d399;text-transform:uppercase;">WEEKLY CSV LEAD PACK ($19)</p><p style="margin:0 0 8px 0;font-size:14px;color:#e2e8f0;">Want all Top 50 recent $1M+ DoD, NASA, DHS &amp; DOE contracts in a clean, filterable CSV with direct USAspending.gov links?</p><a href="https://koushalmishra.gumroad.com/l/fedspend-top50-csv" style="color:#10b981;font-weight:bold;text-decoration:none;">Download the Latest Top 50 CSV Pack &rarr;</a></div></div>'
+        f'<a href="{archive_link}" style="color:#059669;font-weight:bold;">View Live FedSpend Radar &rarr;</a></p>'
+        f'{aff_html}'
+        '<div style="background:#0f1d2e;border:1px solid #10b981;border-radius:8px;padding:14px 16px;margin-top:18px;color:#f8fafc;">'
+        '<p style="margin:0 0 6px 0;font-size:12px;font-weight:bold;color:#34d399;text-transform:uppercase;">WEEKLY CSV LEAD PACK ($19)</p>'
+        '<p style="margin:0 0 8px 0;font-size:14px;color:#e2e8f0;">Want all Top 50 recent $1M+ DoD, NASA, DHS &amp; DOE contracts in a clean, filterable CSV with direct USAspending.gov links?</p>'
+        f'<a href="{GUMROAD_URL}" style="color:#10b981;font-weight:bold;text-decoration:none;">Download the Latest Top 50 CSV Pack &rarr;</a></div></div>'
     )
     nl_html_single = one_line("".join(html_parts))
 
+    def md_cell(val, limit=48):
+        txt = ascii_clean(one_line(val)).replace("|", "/")
+        if len(txt) > limit:
+            txt = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-(") + "..."
+        return txt
+
+    if top5:
+        reddit_lines = [
+            f"Top 5 Fresh $1M+ Federal Contracts This Week ({today_label} - {top5_total} total)",
+            "",
+            "| Amount | Agency | Contractor | What It Buys | Receipt |",
+            "|---|---|---|---|---|",
+        ]
+        for s in top5:
+            r_amt = md_cell(format_usd(s.get("amount", 0)), 14)
+            r_ag_raw = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov"))).replace("National Aeronautics and Space Administration", "NASA").replace("Transportation Security Administration", "TSA")
+            r_ag = md_cell(r_ag_raw, 26)
+            r_rec = md_cell(s.get("recipient", "Undisclosed"), 28)
+            r_buy = md_cell(s.get("what_it_buys", s.get("headline", "")), 46)
+            r_url = f"{base_url}/signals/{s['slug']}.html" if base_url else official_award_url(s)
+            reddit_lines.append(f"| {r_amt} | {r_ag} | {r_rec} | {r_buy} | [Record]({r_url}) |")
+        reddit_lines.extend([
+            "",
+            "Pulled directly from the public USASpending API (no scraping paywalls). I compile a free Sunday roundup and archive at fedspendsignal.beehiiv.com if anyone wants the weekly sheet.",
+        ])
+        reddit_post = "\n".join(reddit_lines)
+    else:
+        reddit_post = "No signals logged yet."
+
+    pin_reply = f"Want all Top-50 weekly USASpending awards in one clean CSV (agencies, primes, amounts)? Grab this week's pack here: {GUMROAD_URL}"
+    if latest:
+        l_amt = format_usd(latest.get("amount", 0))
+        l_ag_raw = ascii_clean(one_line(latest.get("sub_agency") or latest.get("agency", "U.S. Gov"))).replace("National Aeronautics and Space Administration", "NASA").replace("Transportation Security Administration", "TSA")
+        l_ag = md_cell(l_ag_raw, 30)
+        l_rec = md_cell(latest.get("recipient", "contractor"), 30)
+        promo_hook = cap_x(f"{l_amt} just moved from {l_ag} to {l_rec}. Tracking federal awards manually eats hours in SAM.gov exports - I post daily USASpending receipts free here. DM your NAICS for a custom feed.", 260)
+        promo_reply = f"Full receipt ({l_amt}): {latest_link}\nWeekly Top-50 roundup (free): {NEWSLETTER_URL}"
+    else:
+        promo_hook = "Tracking federal contract awards manually wastes hours in SAM.gov exports. I post the biggest daily USASpending signals here for free - DM your NAICS if you want a custom feed."
+        promo_reply = f"Full weekly Top-50 breakdown drops Sunday (free): {NEWSLETTER_URL}"
+    method_b_pitch = "Tired of refreshing SAM.gov manually? I wire automated USASpending award feeds filtered to your exact NAICS code, delivered cleanly every day ($99 one-time setup). Drop your NAICS for a sample."
+
     copy_js = """
     function copyBox(id, btn, singleLine) {
-      var text = document.getElementById(id).textContent || "";
+      var el = document.getElementById(id);
+      if (!el) return;
+      var text = el.textContent || "";
       if (singleLine) {
         text = text.replace(/[\\r\\n]+/g, " ").trim();
       }
       function done() {
-        var old = btn.innerText;
+        if (!btn) return;
+        if (!btn.dataset.orig) btn.dataset.orig = btn.innerText;
         btn.innerText = "COPIED!";
-        setTimeout(function() { btn.innerText = old; }, 1800);
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function() { btn.innerText = btn.dataset.orig; }, 1600);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(function() {
@@ -699,22 +769,55 @@ def build_digest_page(signals, base_url):
         done();
       }
     }
-    var xKey = "fs_x_done_" + new Date().toISOString().slice(0, 10);
+    var nowD = new Date();
+    var xDay = nowD.getFullYear() + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2) + "-" + ("0" + nowD.getDate()).slice(-2);
+    var xKey = "fs_x_done_" + xDay;
     function getDone() { try { return JSON.parse(localStorage.getItem(xKey) || "{}"); } catch(e) { return {}; } }
     function paintDone() {
       var d = getDone(), cnt = 0;
       for (var i = 1; i <= 5; i++) {
         var b = document.getElementById("x-tick-" + i);
-        if (!b) continue;
-        if (d[i]) { cnt++; b.innerText = "✓ DONE"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
-        else { b.innerText = "☐ MARK DONE"; b.style.borderColor = ""; b.style.color = ""; }
+        var card = document.getElementById("x-card-" + i);
+        if (b) {
+          if (d[i]) { cnt++; b.innerText = "✓ DONE"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
+          else { b.innerText = "☐ MARK DONE"; b.style.borderColor = ""; b.style.color = ""; }
+        }
+        if (card) {
+          card.style.opacity = d[i] ? "0.72" : "1";
+          card.style.borderColor = d[i] ? "#10b981" : "";
+        }
       }
       var p = document.getElementById("x-prog");
       if (p) p.innerText = cnt + "/5";
     }
     function markReply(i) { var d = getDone(); d[i] = true; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
     function toggleReply(i) { var d = getDone(); d[i] = !d[i]; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
+    function copyNextReply(btn) {
+      var d = getDone(), pick = 0;
+      for (var i = 1; i <= 5; i++) {
+        if (!d[i] && document.getElementById("x-reply-" + i)) { pick = i; break; }
+      }
+      if (!pick) {
+        if (btn) {
+          if (!btn.dataset.orig) btn.dataset.orig = btn.innerText;
+          btn.innerText = "ALL 5 DONE!";
+          clearTimeout(btn._t);
+          btn._t = setTimeout(function() { btn.innerText = btn.dataset.orig; }, 1600);
+        }
+        return;
+      }
+      copyBox("x-reply-" + pick, btn, true);
+      markReply(pick);
+      var card = document.getElementById("x-card-" + pick);
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function resetReplies() {
+      try { localStorage.setItem(xKey, "{}"); } catch(e) {}
+      paintDone();
+    }
     paintDone();
+    window.addEventListener("pageshow", paintDone);
+    document.addEventListener("DOMContentLoaded", paintDone);
     """
 
     top_cards = []
@@ -757,8 +860,49 @@ def build_digest_page(signals, base_url):
         <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
         <div class="actions">
           <a class="btn btn-primary" href="{x_search_url}" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
+          <button class="btn btn-ghost" onclick="copyNextReply(this)">COPY NEXT UNDONE</button>
+          <button class="btn btn-ghost" onclick="resetReplies()">RESET</button>
         </div>
         {''.join(reply_boxes)}
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-body">
+        <div class="pill">CASH &amp; OUTREACH KIT (#2)</div>
+        <h2>Reddit Table, Pinned Gumroad &amp; Method B $99</h2>
+        <div class="box">
+          <strong>REDDIT r/govcon TOP 5 TABLE + SOFT FOOTER</strong>
+          <pre id="reddit-post" class="copy-box">{html.escape(reddit_post)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('reddit-post', this, false)">COPY REDDIT POST</button>
+            <a class="btn btn-ghost" href="https://www.reddit.com/r/govcon/submit" target="_blank" rel="noopener">OPEN r/govcon ↗</a>
+          </div>
+        </div>
+        <div class="box amber">
+          <strong>PINNED TWEET REMINDER + GUMROAD REPLY ($19)</strong>
+          <pre id="pin-reply" class="copy-box">{html.escape(pin_reply)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('pin-reply', this, true)">COPY GUMROAD REPLY</button>
+            <a class="btn btn-ghost" href="{GUMROAD_URL}" target="_blank" rel="noopener">GUMROAD LIVE ↗</a>
+          </div>
+        </div>
+        <div class="box">
+          <strong>TOP SIGNAL PROMO HOOK + SELF-REPLY</strong>
+          <pre id="promo-hook" class="copy-box">{html.escape(promo_hook)}</pre>
+          <pre id="promo-reply" class="copy-box">{html.escape(promo_reply)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('promo-hook', this, true)">COPY PROMO</button>
+            <button class="btn btn-ghost" onclick="copyBox('promo-reply', this, false)">COPY SELF-REPLY</button>
+          </div>
+        </div>
+        <div class="box amber">
+          <strong>X GOVCON BUYER SEARCH + $99 SETUP PITCH (METHOD B)</strong>
+          <pre id="method-b-pitch" class="copy-box">{html.escape(method_b_pitch)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('method-b-pitch', this, true)">COPY $99 PITCH</button>
+            <a class="btn btn-ghost" href="{x_buyer_url}" target="_blank" rel="noopener">BUYER SEARCH ↗</a>
+          </div>
+        </div>
       </div>
     </section>
     {newsletter_funnel_html()}
