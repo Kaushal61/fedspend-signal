@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 08:40:20 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 15:23:39 +0000</lastBuildDate>
+    <item>
+      <title>$2.8M - NNSA Awards $2.8M for Secure Transport IT and Cyber Defense</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/89233127fna000247.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/89233127fna000247.html</guid>
+      <pubDate>Thu, 19 Nov 2026 12:00:00 +0000</pubDate>
+      <description>ACCENTURE FEDERAL SERVICES LLC | Department of Energy - IT, telecommunications, and cyber security support for the National Nuclear Security Administration&#x27;s Office of Secure Transportation.</description>
+    </item>
     <item>
       <title>$5.4M - Army Awards $5.4M for Kratos Unmanned Aerial Target Systems</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/w900kk26fa162.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27fa013.html</guid>
       <pubDate>Wed, 25 Nov 2026 12:00:00 +0000</pubDate>
       <description>PLANET LABS FEDERAL, INC. | National Aeronautics and Space Administration - Electro-optical imagery data products from the PlanetScope constellation and RapidEye historical archive.</description>
-    </item>
-    <item>
-      <title>$1.3M - Starfish Space Secures NASA SBIR Phase II for In-Space Assembly</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0043.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0043.html</guid>
-      <pubDate>Mon, 16 Nov 2026 12:00:00 +0000</pubDate>
-      <description>STARFISH SPACE INC. | National Aeronautics and Space Administration - $1.3M for autonomous robotics technology to enable cost-effective in-space assembly and outfitting of orbital infrastructure.</description>
     </item>
   </channel>
 </rss>

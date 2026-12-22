@@ -1,5 +1,24 @@
 [
   {
+    "slug": "89233127fna000247",
+    "award_id": "89233127FNA000247",
+    "internal_id": "CONT_AWD_89233127FNA000247_8900_89303025AIM000023_8900",
+    "recipient": "ACCENTURE FEDERAL SERVICES LLC",
+    "amount": 2800000.0,
+    "agency": "Department of Energy",
+    "sub_agency": "Department of Energy",
+    "start_date": "2026-11-19",
+    "description": "DEPARTMENT OF ENERGY (DOE) NATIONAL NUCLEAR SECURITY ADMINISTRATION (NNSA) OFFICE OF SECURE TRANSPORTATION (OST) NA-15 INFORMATION TECHNOLOGY, TELECOMMUNICATIONS AND CYBER SECURITY SUPPORT (IT2&CS2)",
+    "category": "NUCLEAR / CYBER SECURITY",
+    "headline": "NNSA Awards $2.8M for Secure Transport IT and Cyber Defense",
+    "what_it_buys": "IT, telecommunications, and cyber security support for the National Nuclear Security Administration's Office of Secure Transportation.",
+    "why_it_matters": "Secures communications and logistics for the specialized agency responsible for safeguarding US nuclear weapons and materials.",
+    "signal_score": 85,
+    "x_post": "DOE NNSA awards $2.8M to Accenture Federal Services for IT, telecon, and cyber security support safeguarding nuclear transport logistics. #Defense",
+    "x_posted": false,
+    "published_utc": "2026-12-22 15:23 UTC"
+  },
+  {
     "slug": "w900kk26fa162",
     "award_id": "W900KK26FA162",
     "internal_id": "CONT_AWD_W900KK26FA162_9700_W900KK23D0015_9700",
