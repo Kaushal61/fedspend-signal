@@ -1,5 +1,24 @@
 [
   {
+    "slug": "fa667526p0012",
+    "award_id": "FA667526P0012",
+    "internal_id": "CONT_AWD_FA667526P0012_9700_-NONE-_-NONE-",
+    "recipient": "ADVANCED STRATEGIC INSIGHT, INC",
+    "amount": 5000000.0,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Air Force",
+    "start_date": "2026-10-01",
+    "description": "EXPENDABLE LOW-COST INTEGRATED TRAINING EMITTER AND MISSILE LAUNCH VISUAL TRAINER",
+    "category": "DEFENSE / TRAINING",
+    "headline": "Air Force Awards $5M for Low-Cost Missile Launch Visual Trainers",
+    "what_it_buys": "Expendable low-cost integrated training emitters and missile launch visual trainers for the Air Force.",
+    "why_it_matters": "Crucial for scaling realistic electronic warfare and missile threat simulation without depleting high-end inventory.",
+    "signal_score": 87,
+    "x_post": "US Air Force awards $5M to Advanced Strategic Insight for expendable low-cost integrated training emitters and missile launch visual trainers.",
+    "x_posted": false,
+    "published_utc": "2026-12-22 08:04 UTC"
+  },
+  {
     "slug": "fa862826fb005",
     "award_id": "FA862826FB005",
     "internal_id": "CONT_AWD_FA862826FB005_9700_FA862819D1000_9700",
