@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 08:27:18 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 08:40:20 +0000</lastBuildDate>
+    <item>
+      <title>$5.4M - Army Awards $5.4M for Kratos Unmanned Aerial Target Systems</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w900kk26fa162.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w900kk26fa162.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>KRATOS UNMANNED AERIAL SYSTEMS, INC | Department of the Army - Procurement of BQM-167 and MQM-178 unmanned aerial targets and spare parts for Army weapon system test events.</description>
+    </item>
     <item>
       <title>$13.3M - SOCOM Awards $13.3M for Cisco Security and Splunk Enterprise</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/h9240326fe149.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0043.html</guid>
       <pubDate>Mon, 16 Nov 2026 12:00:00 +0000</pubDate>
       <description>STARFISH SPACE INC. | National Aeronautics and Space Administration - $1.3M for autonomous robotics technology to enable cost-effective in-space assembly and outfitting of orbital infrastructure.</description>
-    </item>
-    <item>
-      <title>$2.9M - Intuitive Machines Wins NASA Mars Robotic Exploration Study</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0004.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0004.html</guid>
-      <pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
-      <description>INTUITIVE MACHINES, LLC | National Aeronautics and Space Administration - NASA awarded Intuitive Machines $2.9M for a Mars science transport and robotic innovation deployment concept study.</description>
     </item>
   </channel>
 </rss>
