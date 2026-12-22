@@ -1067,6 +1067,93 @@ def build_site(signals):
         f.write(index_html)
 
     build_digest_page(signals, base_url)
+    build_seo_files(signals, base_url)
+
+
+def build_seo_files(signals, base_url):
+    from email.utils import format_datetime
+
+    root_url = (base_url or NEWSLETTER_URL).rstrip("/")
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    today_iso = now_utc.strftime("%Y-%m-%d")
+
+    rss_items = []
+    for s in signals[:25]:
+        slug = s.get("slug", "")
+        if not slug:
+            continue
+        link = f"{root_url}/signals/{slug}.html" if base_url else official_award_url(s)
+        title_txt = f"{format_usd(s.get('amount', 0))} - {one_line(s.get('headline', slug))}"
+        desc_txt = f"{one_line(s.get('recipient', ''))} | {one_line(s.get('sub_agency') or s.get('agency', ''))} - {one_line(s.get('what_it_buys', ''))}"
+        dt = parse_date(s.get("start_date", ""))
+        pub_dt = datetime.datetime(dt.year, dt.month, dt.day, 12, 0, tzinfo=datetime.timezone.utc) if dt else now_utc
+        rss_items.append(
+            f"    <item>\n"
+            f"      <title>{html.escape(title_txt, quote=True)}</title>\n"
+            f"      <link>{html.escape(link, quote=True)}</link>\n"
+            f"      <guid isPermaLink=\"true\">{html.escape(link, quote=True)}</guid>\n"
+            f"      <pubDate>{format_datetime(pub_dt)}</pubDate>\n"
+            f"      <description>{html.escape(desc_txt, quote=True)}</description>\n"
+            f"    </item>"
+        )
+
+    rss_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0">\n'
+        '  <channel>\n'
+        '    <title>FedSpend Signal</title>\n'
+        f'    <link>{html.escape(root_url, quote=True)}</link>\n'
+        '    <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>\n'
+        '    <language>en-us</language>\n'
+        f'    <lastBuildDate>{format_datetime(now_utc)}</lastBuildDate>\n'
+        + "\n".join(rss_items)
+        + '\n  </channel>\n</rss>\n'
+    )
+    with open(os.path.join(DOCS_DIR, "rss.xml"), "w", encoding="utf-8") as f:
+        f.write(rss_xml)
+
+    robots_lines = ["User-agent: *", "Allow: /"]
+    if base_url:
+        robots_lines.append(f"Sitemap: {root_url}/sitemap.xml")
+    with open(os.path.join(DOCS_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(robots_lines) + "\n")
+
+    if base_url:
+        url_entries = [
+            f"  <url><loc>{html.escape(root_url + '/', quote=True)}</loc><lastmod>{today_iso}</lastmod></url>",
+            f"  <url><loc>{html.escape(root_url + '/digest.html', quote=True)}</loc><lastmod>{today_iso}</lastmod></url>",
+        ]
+        for s in signals:
+            slug = s.get("slug", "")
+            if not slug:
+                continue
+            dt = parse_date(s.get("start_date", ""))
+            lm = dt.isoformat() if dt else today_iso
+            url_entries.append(
+                f"  <url><loc>{html.escape(root_url + '/signals/' + slug + '.html', quote=True)}</loc><lastmod>{lm}</lastmod></url>"
+            )
+        sitemap_xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(url_entries)
+            + '\n</urlset>\n'
+        )
+        with open(os.path.join(DOCS_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
+            f.write(sitemap_xml)
+
+    latest = signals[0] if signals else None
+    aff_on = bool(globals().get("AFFILIATE_URL", "").strip() and globals().get("AFFILIATE_TEXT", "").strip())
+    status_data = {
+        "updated_utc": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+        "signals_count": len(signals),
+        "rss_items": len(rss_items),
+        "affiliate_active": aff_on,
+        "latest_award_id": latest.get("award_id", "") if latest else "",
+        "latest_amount": format_usd(latest.get("amount", 0)) if latest else "",
+        "latest_signed_date": latest.get("start_date", "") if latest else "",
+    }
+    with open(os.path.join(DOCS_DIR, "build_status.json"), "w", encoding="utf-8") as f:
+        json.dump(status_data, f, indent=2)
 
 
 def get_fernet(client_secret):
