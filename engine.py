@@ -602,11 +602,27 @@ def build_digest_page(signals, base_url):
     x_buyer_query = '("SAM.gov" OR "USASpending" OR "GovCon") (tracking OR scraping OR CSV OR spreadsheet OR pipeline OR subcontracting) -crypto -airdrop -filter:retweets lang:en'
     x_buyer_url = f"https://x.com/search?q={quote(x_buyer_query)}&src=typed_query&f=live"
 
+    def short_agency(name):
+        txt = ascii_clean(one_line(name))
+        for full, short in (
+            ("National Aeronautics and Space Administration", "NASA"),
+            ("Transportation Security Administration", "TSA"),
+            ("Department of the Air Force", "USAF"),
+            ("Department of the Army", "U.S. Army"),
+            ("Department of the Navy", "U.S. Navy"),
+            ("Department of Homeland Security", "DHS"),
+            ("Department of Defense", "DoD"),
+            ("Department of Energy", "DOE"),
+            ("U.S. Coast Guard", "USCG"),
+        ):
+            txt = txt.replace(full, short)
+        return txt
+
     def cap_x(txt, limit=250):
         txt = one_line(txt)
         if len(txt) <= limit:
             return txt
-        cut = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-(")
+        cut = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-.(")
         return cut + "..."
 
     reply_templates = [
@@ -619,7 +635,7 @@ def build_digest_page(signals, base_url):
     reply_boxes = []
     for idx, s in enumerate(top5, 1):
         amt = format_usd(s.get("amount", 0))
-        raw_ag = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov"))).replace("National Aeronautics and Space Administration", "NASA").replace("Transportation Security Administration", "TSA")
+        raw_ag = short_agency(s.get("sub_agency") or s.get("agency", "U.S. Gov"))
         ag = raw_ag if len(raw_ag) <= 38 else raw_ag[:38].rsplit(" ", 1)[0].rstrip(" ,;:-(")
         raw_rec = ascii_clean(one_line(s.get("recipient", "contractor")))
         rec = raw_rec if len(raw_rec) <= 36 else raw_rec[:36].rsplit(" ", 1)[0].rstrip(" ,;:-(")
@@ -695,7 +711,7 @@ def build_digest_page(signals, base_url):
     def md_cell(val, limit=48):
         txt = ascii_clean(one_line(val)).replace("|", "/")
         if len(txt) > limit:
-            txt = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-(") + "..."
+            txt = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-.(") + "..."
         return txt
 
     if top5:
@@ -707,7 +723,7 @@ def build_digest_page(signals, base_url):
         ]
         for s in top5:
             r_amt = md_cell(format_usd(s.get("amount", 0)), 14)
-            r_ag_raw = ascii_clean(one_line(s.get("sub_agency") or s.get("agency", "U.S. Gov"))).replace("National Aeronautics and Space Administration", "NASA").replace("Transportation Security Administration", "TSA")
+            r_ag_raw = short_agency(s.get("sub_agency") or s.get("agency", "U.S. Gov"))
             r_ag = md_cell(r_ag_raw, 26)
             r_rec = md_cell(s.get("recipient", "Undisclosed"), 28)
             r_buy = md_cell(s.get("what_it_buys", s.get("headline", "")), 46)
@@ -724,7 +740,7 @@ def build_digest_page(signals, base_url):
     pin_reply = f"Want all Top-50 weekly USASpending awards in one clean CSV (agencies, primes, amounts)? Grab this week's pack here: {GUMROAD_URL}"
     if latest:
         l_amt = format_usd(latest.get("amount", 0))
-        l_ag_raw = ascii_clean(one_line(latest.get("sub_agency") or latest.get("agency", "U.S. Gov"))).replace("National Aeronautics and Space Administration", "NASA").replace("Transportation Security Administration", "TSA")
+        l_ag_raw = short_agency(latest.get("sub_agency") or latest.get("agency", "U.S. Gov"))
         l_ag = md_cell(l_ag_raw, 30)
         l_rec = md_cell(latest.get("recipient", "contractor"), 30)
         promo_hook = cap_x(f"{l_amt} just moved from {l_ag} to {l_rec}. Tracking federal awards manually eats hours in SAM.gov exports - I post daily USASpending receipts free here. DM your NAICS for a custom feed.", 260)
@@ -779,13 +795,15 @@ def build_digest_page(signals, base_url):
         var b = document.getElementById("x-tick-" + i);
         var card = document.getElementById("x-card-" + i);
         if (b) {
-          if (d[i]) { cnt++; b.innerText = "✓ DONE"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
+          if (d[i]) { cnt++; b.innerText = "✓ DONE (UNDO)"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
           else { b.innerText = "☐ MARK DONE"; b.style.borderColor = ""; b.style.color = ""; }
         }
         if (card) {
-          card.style.opacity = d[i] ? "0.72" : "1";
+          card.style.opacity = "1";
           card.style.borderColor = d[i] ? "#10b981" : "";
         }
+        var pre = document.getElementById("x-reply-" + i);
+        if (pre) pre.style.opacity = d[i] ? "0.55" : "1";
       }
       var p = document.getElementById("x-prog");
       if (p) p.innerText = cnt + "/5";
@@ -1317,7 +1335,7 @@ def run_daily_build():
         "sub_agency": chosen["sub_agency"],
         "start_date": chosen["start_date"],
         "description": chosen["description"],
-        "category": str(ai_pick.get("category", "DEFENSE / TECH"))[:28],
+        "category": str(ai_pick.get("category", "DEFENSE / TECH"))[:38],
         "headline": str(ai_pick.get("headline", f"{chosen['recipient']} awarded {format_usd(chosen['amount'])}"))[:110],
         "what_it_buys": str(ai_pick.get("what_it_buys", chosen["description"][:135])),
         "why_it_matters": str(ai_pick.get("why_it_matters", "Notable federal defense and technology spending signal.")),
