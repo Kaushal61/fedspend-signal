@@ -1,5 +1,24 @@
 [
   {
+    "slug": "fa862826fb005",
+    "award_id": "FA862826FB005",
+    "internal_id": "CONT_AWD_FA862826FB005_9700_FA862819D1000_9700",
+    "recipient": "THE BOEING COMPANY",
+    "amount": 1800000.0,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Air Force",
+    "start_date": "2026-10-01",
+    "description": "CM SOFTWARE MUST MERGE BSB PRIOR TO FIELDING.  CM EMD EFFORT CURRENTLY BASELINED FOR BSB 7.1, AND INTEGRATION REQUIREMENTS (INCLUDING SOFTWARE COMPATIBILITY WITH CM HARDWARE ONLY CONFIGURATION) ARE NOT CURRENTLY WITHIN EMD PROGRAM SCOPE.",
+    "category": "PENTAGON / AIR FORCE",
+    "headline": "Boeing secures Air Force software configuration management contract",
+    "what_it_buys": "Configuration management software integration and baseline merging for Air Force aerospace systems.",
+    "why_it_matters": "Crucial engineering bridge ensuring software and hardware compatibility across active defense platforms.",
+    "signal_score": 85,
+    "x_post": "US Air Force awards $1.8M to The Boeing Company for configuration management software integration and baseline merging. Essential aerospace tech alignment.",
+    "x_posted": false,
+    "published_utc": "2026-12-22 01:51 UTC"
+  },
+  {
     "slug": "fa882326fb002",
     "award_id": "FA882326FB002",
     "internal_id": "CONT_AWD_FA882326FB002_9700_FA880820D0002_9700",
