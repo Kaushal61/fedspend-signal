@@ -3,97 +3,183 @@
   <channel>
     <title>FedSpend Signal</title>
     <link>https://kaushal61.github.io/fedspend-signal</link>
-    <description>Daily high-signal U.S. Defense, Space, Cyber, and AI federal contracts.</description>
+    <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
+    <language>en-us</language>
+    <lastBuildDate>Tue, 22 Dec 2026 08:27:18 +0000</lastBuildDate>
     <item>
-      <title>$1.0M — NASA MSFC Procures Real-Time Systems for MPCV Avionics Labs</title>
+      <title>$13.3M - SOCOM Awards $13.3M for Cisco Security and Splunk Enterprise</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/h9240326fe149.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/h9240326fe149.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>BLUE TECH INC. | U.S. Special Operations Command - Cisco security infrastructure and Splunk 3.0 enterprise agreement licenses for U.S. Special Operations Command.</description>
+    </item>
+    <item>
+      <title>$24.4M - $24.4M Army Contract for Secure Access Control Point at Pine Bluff Arsenal</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w9127s26fa174.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w9127s26fa174.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>ROSS GROUP CONSTRUCTION CORPORATION, LLC | Department of the Army - Design and build of a secure access control point featuring a hardened visitor center, barriers, IDS, cybersecurity, and EMCS.</description>
+    </item>
+    <item>
+      <title>$5.0M - Air Force Awards $5M for Low-Cost Missile Launch Visual Trainers</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/fa667526p0012.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa667526p0012.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>ADVANCED STRATEGIC INSIGHT, INC | Department of the Air Force - Expendable low-cost integrated training emitters and missile launch visual trainers for the Air Force.</description>
+    </item>
+    <item>
+      <title>$1.8M - Boeing secures Air Force software configuration management contract</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/fa862826fb005.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa862826fb005.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>THE BOEING COMPANY | Department of the Air Force - Configuration management software integration and baseline merging for Air Force aerospace systems.</description>
+    </item>
+    <item>
+      <title>$10.2M - L3Harris secures Air Force sustaining engineering for form factor modems</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/fa882326fb002.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa882326fb002.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>L3 TECHNOLOGIES, INC. | Department of the Air Force - Sustaining engineering and technical support for advanced form factor modems utilized by the Air Force.</description>
+    </item>
+    <item>
+      <title>$11.8M - USACE Awards $11.8M for Critical Infrastructure Cyber Security Center</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w9127s26fa179.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w9127s26fa179.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>GIDEON CONTRACTING, LIMITED LIABILITY COMPANY | Department of the Army - Design and construction of a new 5,000 SF Critical Infrastructure Cyber Security - Mandatory Center of Expertise in Branson, MO.</description>
+    </item>
+    <item>
+      <title>$1.2M - USCIS Deploys Secure Portable Interview-Recording Kits for Criminal Probes</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000027.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000027.html</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
+      <description>V3GATE, LLC | U.S. Citizenship and Immigration Services - 205 portable, secure, rugged interview-recording kits with hardware and software for criminal investigations.</description>
+    </item>
+    <item>
+      <title>$20.0M - Air Force awards Continental Electronics $20M for SP2 modernization</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/fa850726cb004.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa850726cb004.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>CONTINENTAL ELECTRONICS CORP | Department of the Air Force - $20M for the SP2 OT modernization design phase and risk reduction hardware procurement.</description>
+    </item>
+    <item>
+      <title>$1.0M - NASA MSFC Procures Real-Time Systems for MPCV Avionics Labs</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80msfc27p0001.html</link>
-      <guid>80MSFC27P0001</guid>
-      <description>20 IT software and rackmount packages including Nightstar tools, iHawk systems, and RedHawk Linux maintenance for MPCV labs. Provides critical real-time simulation and avionics testing infrastructure supporting Orion/MPCV deep space exploration development.</description>
-    </item>    <item>
-      <title>$1.5M — NASA Funds Mars Autonomous Roboball Concept Study</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80msfc27p0001.html</guid>
+      <pubDate>Sun, 15 Nov 2026 12:00:00 +0000</pubDate>
+      <description>CONCURRENT REAL-TIME, INC. | National Aeronautics and Space Administration - 20 IT software and rackmount packages including Nightstar tools, iHawk systems, and RedHawk Linux maintenance for MPCV labs.</description>
+    </item>
+    <item>
+      <title>$1.5M - NASA Funds Mars Autonomous Roboball Concept Study</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0007.html</link>
-      <guid>80HQTR27C0007</guid>
-      <description>Track B concept study, hardware development, physical testing, and system demonstration for the MARBL mobility platform. Advances extreme-terrain planetary exploration via novel spherical autonomous robotic mobility architectures.</description>
-    </item>    <item>
-      <title>$3.0M — NASA Funds Slithering Centipede-Like Space Rover Prototype</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0007.html</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
+      <description>AEGIS AEROSPACE INC | National Aeronautics and Space Administration - Track B concept study, hardware development, physical testing, and system demonstration for the MARBL mobility platform.</description>
+    </item>
+    <item>
+      <title>$3.0M - NASA Funds Slithering Centipede-Like Space Rover Prototype</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0003.html</link>
-      <guid>80HQTR27C0003</guid>
-      <description>Concept study and prototype development for the SCUTL-S slithering centipede-like terradynamic locomotor for space. Explores novel undulatory locomotion for extreme extraterrestrial terrain where wheeled rovers fail.</description>
-    </item>    <item>
-      <title>$3.4M — DHS Deploys Enterprise Continuous Evaluation User Analytics</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0003.html</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
+      <description>GROUND CONTROL ROBOTICS, INC. | National Aeronautics and Space Administration - Concept study and prototype development for the SCUTL-S slithering centipede-like terradynamic locomotor for space.</description>
+    </item>
+    <item>
+      <title>$3.4M - DHS Deploys Enterprise Continuous Evaluation User Analytics</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/70rda127fr0000003.html</link>
-      <guid>70RDA127FR0000003</guid>
-      <description>$3.4M for enterprise continuous evaluation user and entity behavior analytics software. Signals federal adoption of advanced behavioral monitoring to detect insider threats and unauthorized access.</description>
-    </item>    <item>
-      <title>$1.4M — USCIS Awards $1.4M for Sayari Graph Analyst Application</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70rda127fr0000003.html</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 +0000</pubDate>
+      <description>GOVERNMENT ACQUISITIONS LLC | Office of Procurement Operations - $3.4M for enterprise continuous evaluation user and entity behavior analytics software.</description>
+    </item>
+    <item>
+      <title>$1.4M - USCIS Awards $1.4M for Sayari Graph Analyst Application</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000015.html</link>
-      <guid>70SBUR27F00000015</guid>
-      <description>Procurement of Sayari Graph analyst application licenses for the Fraud Detection and National Security Directorate. Deploys advanced network analysis and open-source intelligence tools to track complex illicit financial and entity networks.</description>
-    </item>    <item>
-      <title>$200.0M — USCG Invests $200M in Accelerated Design-Build for Cyber Campus</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000015.html</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
+      <description>THUNDERCAT TECHNOLOGY, LLC | U.S. Citizenship and Immigration Services - Procurement of Sayari Graph analyst application licenses for the Fraud Detection and National Security Directorate.</description>
+    </item>
+    <item>
+      <title>$200.0M - USCG Invests $200M in Accelerated Design-Build for Cyber Campus</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/70zs0727fpcni0003.html</link>
-      <guid>70ZS0727FPCNI0003</guid>
-      <description>An accelerated design-build contract for the U.S. Coast Guard Cyber Campus and facility upgrades. Signals major infrastructure scaling for maritime cyber defense operations and operational readiness.</description>
-    </item>    <item>
-      <title>$1.2M — NASA Funds Quantum Waveguide Infrared Photodetector SBIR Phase II</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70zs0727fpcni0003.html</guid>
+      <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
+      <description>WHITING-TURNER CONTRACTING COMPANY, THE | U.S. Coast Guard - An accelerated design-build contract for the U.S. Coast Guard Cyber Campus and facility upgrades.</description>
+    </item>
+    <item>
+      <title>$1.2M - NASA Funds Quantum Waveguide Infrared Photodetector SBIR Phase II</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0020.html</link>
-      <guid>80NSSC27C0020</guid>
-      <description>SBIR Phase II contract for quantum waveguide infrared photodetectors used in heterodyne spectroscopy. Advances ultra-sensitive quantum infrared detection for deep-space observation and atmospheric analysis.</description>
-    </item>    <item>
-      <title>$2.0M — Navy funds Intel Federal for Project PRONTO open-source 5G 3GPP network</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0020.html</guid>
+      <pubDate>Tue, 10 Nov 2026 12:00:00 +0000</pubDate>
+      <description>EMODE, INC. | National Aeronautics and Space Administration - SBIR Phase II contract for quantum waveguide infrared photodetectors used in heterodyne spectroscopy.</description>
+    </item>
+    <item>
+      <title>$2.0M - Navy funds Intel Federal for Project PRONTO open-source 5G 3GPP network</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/n6600126p6219.html</link>
-      <guid>N6600126P6219</guid>
-      <description>Further development of Project PRONTO software for rapid deployment of formally verified open-source 5G wireless networks. Advances secure tactical communications and open-source wireless architectures for resilient military operations.</description>
-    </item>    <item>
-      <title>$10.0M — TSA Awards $10M Contract to Cognition AI for Devin Counter-Drone Program</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/n6600126p6219.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>INTEL FEDERAL LLC | Department of the Navy - Further development of Project PRONTO software for rapid deployment of formally verified open-source 5G wireless networks.</description>
+    </item>
+    <item>
+      <title>$10.0M - TSA Awards $10M Contract to Cognition AI for Devin Counter-Drone Program</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/70t03027c6120n001.html</link>
-      <guid>70T03027C6120N001</guid>
-      <description>Autonomous AI software engineering capabilities from Cognition AI (Devin product) supporting the counter-drone program. Marks a significant deployment of advanced autonomous AI agents into homeland security and anti-drone operational frameworks.</description>
-    </item>    <item>
-      <title>$51.3M — Boeing Wins $51.3M Minuteman III Guidance System Repair Contract</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70t03027c6120n001.html</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
+      <description>COGNITION AI, INC. | Transportation Security Administration - Autonomous AI software engineering capabilities from Cognition AI (Devin product) supporting the counter-drone program.</description>
+    </item>
+    <item>
+      <title>$51.3M - Boeing Wins $51.3M Minuteman III Guidance System Repair Contract</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/fa821426fb020.html</link>
-      <guid>FA821426FB020</guid>
-      <description>Labor, materials, and essential maintenance for the Minuteman III intercontinental ballistic missile guidance system. Critical sustainment for the aging nuclear triad&#x27;s ICBM fleet as the Sentinel program faces ongoing delays.</description>
-    </item>    <item>
-      <title>$8.4M — Air Force Awards $8.4M Contract for Battle Lab UAV Tech to Uavionics</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa821426fb020.html</guid>
+      <pubDate>Mon, 28 Sep 2026 12:00:00 +0000</pubDate>
+      <description>THE BOEING COMPANY | Department of the Air Force - Labor, materials, and essential maintenance for the Minuteman III intercontinental ballistic missile guidance system.</description>
+    </item>
+    <item>
+      <title>$8.4M - Air Force Awards $8.4M Contract for Battle Lab UAV Tech to Uavionics</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/fa480326p0056.html</link>
-      <guid>FA480326P0056</guid>
-      <description>Unmanned aerial vehicle systems and battle lab research, development, and testing support from Uavionics. Signals active prototyping and tactical integration of advanced drone systems within Air Force Materiel Command.</description>
-    </item>    <item>
-      <title>$1.3M — NASA Funds Autonomous Space Habitat Monitoring Platform</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa480326p0056.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>UAVIONICS TECHNOLOGIES SP. Z O.O. | Department of the Air Force - Unmanned aerial vehicle systems and battle lab research, development, and testing support from Uavionics.</description>
+    </item>
+    <item>
+      <title>$1.3M - NASA Funds Autonomous Space Habitat Monitoring Platform</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0077.html</link>
-      <guid>80NSSC27C0077</guid>
-      <description>An SBIR Phase II autonomous platform designed for monitoring in-space habitats. Advances autonomous life support and orbital habitat management for deep space missions.</description>
-    </item>    <item>
-      <title>$6.0M — BAE Systems Bags $6M NASA Contract for LISA Mission Frequency Hardware</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0077.html</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+      <description>ADVANCED GROWING RESOURCES INC. | National Aeronautics and Space Administration - An SBIR Phase II autonomous platform designed for monitoring in-space habitats.</description>
+    </item>
+    <item>
+      <title>$6.0M - BAE Systems Bags $6M NASA Contract for LISA Mission Frequency Hardware</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80gsfc27c0005.html</link>
-      <guid>80GSFC27C0005</guid>
-      <description>Three flight models and one flight spare of Flight Frequency Reference System (FRS) hardware for NASA&#x27;s LISA gravitational wave mission. LISA is a premier space-based gravitational wave observatory; this critical hardware contract enables precision deep-space interferometry.</description>
-    </item>    <item>
-      <title>$6.0M — Honeybee Robotics Wins $6M NASA SBIR Phase III Promise Mission Contract</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80gsfc27c0005.html</guid>
+      <pubDate>Tue, 17 Nov 2026 12:00:00 +0000</pubDate>
+      <description>BAE SYSTEMS SPACE &amp; MISSION SYSTEMS INC. | National Aeronautics and Space Administration - Three flight models and one flight spare of Flight Frequency Reference System (FRS) hardware for NASA&#x27;s LISA gravitational wave mission.</description>
+    </item>
+    <item>
+      <title>$6.0M - Honeybee Robotics Wins $6M NASA SBIR Phase III Promise Mission Contract</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0072.html</link>
-      <guid>80NSSC27C0072</guid>
-      <description>$6.0M to Honeybee Robotics for the NASA SBIR Phase III Promise Mission contract. Phase III SBIR scaling indicates mature space robotics transitioning directly into active flight or mission deployment pipelines.</description>
-    </item>    <item>
-      <title>$14.5M — NASA Awards $14.5M to Planet Labs for Commercial Satellite Data</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0072.html</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
+      <description>HONEYBEE ROBOTICS LLC | National Aeronautics and Space Administration - $6.0M to Honeybee Robotics for the NASA SBIR Phase III Promise Mission contract.</description>
+    </item>
+    <item>
+      <title>$14.5M - NASA Awards $14.5M to Planet Labs for Commercial Satellite Data</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27fa013.html</link>
-      <guid>80HQTR27FA013</guid>
-      <description>Electro-optical imagery data products from the PlanetScope constellation and RapidEye historical archive. Expands civil and intelligence access to high-cadence commercial orbital imaging for Earth and space situational awareness.</description>
-    </item>    <item>
-      <title>$1.3M — Starfish Space Secures NASA SBIR Phase II for In-Space Assembly</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27fa013.html</guid>
+      <pubDate>Wed, 25 Nov 2026 12:00:00 +0000</pubDate>
+      <description>PLANET LABS FEDERAL, INC. | National Aeronautics and Space Administration - Electro-optical imagery data products from the PlanetScope constellation and RapidEye historical archive.</description>
+    </item>
+    <item>
+      <title>$1.3M - Starfish Space Secures NASA SBIR Phase II for In-Space Assembly</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0043.html</link>
-      <guid>80NSSC27C0043</guid>
-      <description>$1.3M for autonomous robotics technology to enable cost-effective in-space assembly and outfitting of orbital infrastructure. Crucial capability for next-gen orbital logistics, satellite servicing, and large-scale space infrastructure development.</description>
-    </item>    <item>
-      <title>$2.9M — Intuitive Machines Wins NASA Mars Robotic Exploration Study</title>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0043.html</guid>
+      <pubDate>Mon, 16 Nov 2026 12:00:00 +0000</pubDate>
+      <description>STARFISH SPACE INC. | National Aeronautics and Space Administration - $1.3M for autonomous robotics technology to enable cost-effective in-space assembly and outfitting of orbital infrastructure.</description>
+    </item>
+    <item>
+      <title>$2.9M - Intuitive Machines Wins NASA Mars Robotic Exploration Study</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0004.html</link>
-      <guid>80HQTR27C0004</guid>
-      <description>NASA awarded Intuitive Machines $2.9M for a Mars science transport and robotic innovation deployment concept study. Advances autonomous surface mobility and logistics architectures for future robotic and crewed Mars missions.</description>
-    </item>    <item>
-      <title>$2.7M — Anduril Wins DOE Nuclear Security Autonomous Systems Contract</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/89233127fna400832.html</link>
-      <guid>89233127FNA400832</guid>
-      <description>Collaborative autonomous systems for defense nuclear security operations, design, integration, testing, and deployment. Signals the deep integration of Anduril&#x27;s edge-AI autonomous systems into critical Department of Energy nuclear infrastructure.</description>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0004.html</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
+      <description>INTUITIVE MACHINES, LLC | National Aeronautics and Space Administration - NASA awarded Intuitive Machines $2.9M for a Mars science transport and robotic innovation deployment concept study.</description>
     </item>
   </channel>
 </rss>

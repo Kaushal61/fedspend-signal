@@ -1,5 +1,24 @@
 [
   {
+    "slug": "h9240326fe149",
+    "award_id": "H9240326FE149",
+    "internal_id": "CONT_AWD_H9240326FE149_9700_NNG15SD00B_8000",
+    "recipient": "BLUE TECH INC.",
+    "amount": 13310169.27,
+    "agency": "Department of Defense",
+    "sub_agency": "U.S. Special Operations Command",
+    "start_date": "2026-09-30",
+    "description": "CISCO SECURITY AND SPLUNK 3.0 EA SEWP RFQ #387042REFERENCE: BLUE TECH QUOTE #SVBQ0096658 SVBQ0096658 DATED 8/7/26 INCORPORATED HEREIN AND MADE A PART HEREOF.",
+    "category": "CYBER / SOCOM",
+    "headline": "SOCOM Awards $13.3M for Cisco Security and Splunk Enterprise",
+    "what_it_buys": "Cisco security infrastructure and Splunk 3.0 enterprise agreement licenses for U.S. Special Operations Command.",
+    "why_it_matters": "Crucial telemetry and threat detection backbone for elite special operations networks operating in contested domains.",
+    "signal_score": 92,
+    "x_post": "SOCOM just awarded BLUE TECH INC. a $13.3M contract for Cisco security solutions and Splunk 3.0 EA enterprise telemetry. Vital cyber backbone for special ops networks.",
+    "x_posted": false,
+    "published_utc": "2026-12-22 08:27 UTC"
+  },
+  {
     "slug": "w9127s26fa174",
     "award_id": "W9127S26FA174",
     "internal_id": "CONT_AWD_W9127S26FA174_9700_W912BV25D0039_9700",
