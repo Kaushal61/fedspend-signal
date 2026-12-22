@@ -664,7 +664,7 @@ def build_digest_page(signals, base_url):
     archive_link = html.escape(base_url or NEWSLETTER_URL)
     html_parts.append(
         '<p style="margin-top:22px;font-size:14px;">Explore every daily declassified receipt card in our live archive:<br>'
-        f'<a href="{archive_link}" style="color:#059669;font-weight:bold;">View Live FedSpend Radar &rarr;</a></p></div>'
+        f'<a href="{archive_link}" style="color:#059669;font-weight:bold;">View Live FedSpend Radar &rarr;</a></p><div style="background:#0f1d2e;border:1px solid #10b981;border-radius:8px;padding:14px 16px;margin-top:18px;color:#f8fafc;"><p style="margin:0 0 6px 0;font-size:12px;font-weight:bold;color:#34d399;text-transform:uppercase;">WEEKLY CSV LEAD PACK ($19)</p><p style="margin:0 0 8px 0;font-size:14px;color:#e2e8f0;">Want all Top 50 recent $1M+ DoD, NASA, DHS &amp; DOE contracts in a clean, filterable CSV with direct USAspending.gov links?</p><a href="https://koushalmishra.gumroad.com/l/fedspend-top50-csv" style="color:#10b981;font-weight:bold;text-decoration:none;">Download the Latest Top 50 CSV Pack &rarr;</a></div></div>'
     )
     nl_html_single = one_line("".join(html_parts))
 
