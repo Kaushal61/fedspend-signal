@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 20:27:17 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 15:23:32 +0000</lastBuildDate>
+    <item>
+      <title>$2.0M - Army Funds N5 Sensors Phase II SBIR Sensor Tech</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w5170126ca265.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w5170126ca265.html</guid>
+      <pubDate>Mon, 12 Oct 2026 12:00:00 +0000</pubDate>
+      <description>N5 SENSORS INC | Department of the Army - $2.0M Army SBIR Phase II award to N5 Sensors for advanced sensor technology development.</description>
+    </item>
     <item>
       <title>$10.5M - Air Force Awards $10.5M Defensive Cyber Systems Support Contract</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/fa830726fb156.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80gsfc27c0005.html</guid>
       <pubDate>Tue, 17 Nov 2026 12:00:00 +0000</pubDate>
       <description>BAE SYSTEMS SPACE &amp; MISSION SYSTEMS INC. | National Aeronautics and Space Administration - Three flight models and one flight spare of Flight Frequency Reference System (FRS) hardware for NASA&#x27;s LISA gravitational wave mission.</description>
-    </item>
-    <item>
-      <title>$6.0M - Honeybee Robotics Wins $6M NASA SBIR Phase III Promise Mission Contract</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0072.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0072.html</guid>
-      <pubDate>Mon, 07 Dec 2026 12:00:00 +0000</pubDate>
-      <description>HONEYBEE ROBOTICS LLC | National Aeronautics and Space Administration - $6.0M to Honeybee Robotics for the NASA SBIR Phase III Promise Mission contract.</description>
     </item>
   </channel>
 </rss>
