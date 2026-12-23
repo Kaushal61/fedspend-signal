@@ -1,5 +1,24 @@
 [
   {
+    "slug": "w9124p26fa817",
+    "award_id": "W9124P26FA817",
+    "internal_id": "CONT_AWD_W9124P26FA817_9700_W519TC25D0039_9700",
+    "recipient": "PALANTIR USG INC",
+    "amount": 15419921.0,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Army",
+    "start_date": "2026-09-30",
+    "description": "HEADQUARTERS ARMY MATERIEL COMMAND WEAPON SYSTEM 360",
+    "category": "DEFENSE / AI & DATA",
+    "headline": "Palantir Secures $15.4M Army Materiel Command Weapon System 360 Contract",
+    "what_it_buys": "Palantir USG software licenses and integration for the Army Materiel Command Weapon System 360 analytics platform.",
+    "why_it_matters": "Deepens Army reliance on Palantir's data infrastructure for predictive maintenance and enterprise weapon systems tracking.",
+    "signal_score": 93,
+    "x_post": "Army awards Palantir USG $15.4M for HQ Army Materiel Command Weapon System 360. Expands high-leverage big-data defense analytics integration.",
+    "x_posted": false,
+    "published_utc": "2026-12-23 19:59 UTC"
+  },
+  {
     "slug": "w5170126ca265",
     "award_id": "W5170126CA265",
     "internal_id": "CONT_AWD_W5170126CA265_9700_-NONE-_-NONE-",
