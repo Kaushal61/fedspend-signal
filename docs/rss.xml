@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 15:23:39 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 20:00:59 +0000</lastBuildDate>
+    <item>
+      <title>$5.7M - USTRANSCOM Awards $5.7M for Air Transport and Radar Range Surveillance</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/htc71126ce132.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/htc71126ce132.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>ASPEN HELICOPTERS INC | USTRANSCOM - Dedicated air transportation and radar range surveillance services at Point Mugu, California via Aspen Helicopters.</description>
+    </item>
     <item>
       <title>$2.0M - Army Awards SBIR Phase II to Owl Autonomous Imaging for Thermal Vision</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/w5170126ca267.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa821426fb020.html</guid>
       <pubDate>Mon, 28 Sep 2026 12:00:00 +0000</pubDate>
       <description>THE BOEING COMPANY | Department of the Air Force - Labor, materials, and essential maintenance for the Minuteman III intercontinental ballistic missile guidance system.</description>
-    </item>
-    <item>
-      <title>$8.4M - Air Force Awards $8.4M Contract for Battle Lab UAV Tech to Uavionics</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/fa480326p0056.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa480326p0056.html</guid>
-      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
-      <description>UAVIONICS TECHNOLOGIES SP. Z O.O. | Department of the Air Force - Unmanned aerial vehicle systems and battle lab research, development, and testing support from Uavionics.</description>
     </item>
   </channel>
 </rss>
