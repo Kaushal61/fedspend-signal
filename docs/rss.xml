@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 19:59:40 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 15:23:39 +0000</lastBuildDate>
+    <item>
+      <title>$2.0M - Army Awards SBIR Phase II to Owl Autonomous Imaging for Thermal Vision</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w5170126ca267.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w5170126ca267.html</guid>
+      <pubDate>Wed, 14 Oct 2026 12:00:00 +0000</pubDate>
+      <description>OWL AUTONOMOUS IMAGING INC | Department of the Army - Small Business Innovation Research (SBIR) Phase II contract for autonomous thermal imaging technology development.</description>
+    </item>
     <item>
       <title>$15.4M - Palantir Secures $15.4M Army Materiel Command Weapon System 360 Contract</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/w9124p26fa817.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa480326p0056.html</guid>
       <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
       <description>UAVIONICS TECHNOLOGIES SP. Z O.O. | Department of the Air Force - Unmanned aerial vehicle systems and battle lab research, development, and testing support from Uavionics.</description>
-    </item>
-    <item>
-      <title>$1.3M - NASA Funds Autonomous Space Habitat Monitoring Platform</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0077.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0077.html</guid>
-      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
-      <description>ADVANCED GROWING RESOURCES INC. | National Aeronautics and Space Administration - An SBIR Phase II autonomous platform designed for monitoring in-space habitats.</description>
     </item>
   </channel>
 </rss>

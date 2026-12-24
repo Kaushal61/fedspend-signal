@@ -1,5 +1,24 @@
 [
   {
+    "slug": "w5170126ca267",
+    "award_id": "W5170126CA267",
+    "internal_id": "CONT_AWD_W5170126CA267_9700_-NONE-_-NONE-",
+    "recipient": "OWL AUTONOMOUS IMAGING INC",
+    "amount": 1999972.73,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Army",
+    "start_date": "2026-10-14",
+    "description": "OWL AUTONOMOUS IMAGING, SBIR PH II, TOPIC #A244-P062, PROPOSAL #A2-10836",
+    "category": "AUTONOMOUS SYSTEMS",
+    "headline": "Army Awards SBIR Phase II to Owl Autonomous Imaging for Thermal Vision",
+    "what_it_buys": "Small Business Innovation Research (SBIR) Phase II contract for autonomous thermal imaging technology development.",
+    "why_it_matters": "Advances computer vision and passive thermal sensing capabilities for unmanned military ground vehicles.",
+    "signal_score": 89,
+    "x_post": "The US Army awarded a $2.0M SBIR Phase II contract to Owl Autonomous Imaging for advanced thermal imaging tech, bolstering military robotic perception.",
+    "x_posted": false,
+    "published_utc": "2026-12-24 15:23 UTC"
+  },
+  {
     "slug": "w9124p26fa817",
     "award_id": "W9124P26FA817",
     "internal_id": "CONT_AWD_W9124P26FA817_9700_W519TC25D0039_9700",
