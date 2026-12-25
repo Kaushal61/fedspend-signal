@@ -1,5 +1,24 @@
 [
   {
+    "slug": "w56kgu26ca016",
+    "award_id": "W56KGU26CA016",
+    "internal_id": "CONT_AWD_W56KGU26CA016_9700_-NONE-_-NONE-",
+    "recipient": "COVAR, LLC",
+    "amount": 4499998.59,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Army",
+    "start_date": "2026-10-01",
+    "description": "MATURE HIGH-TRL AUTOMATIC TARGET RECOGNITION/AIDED TARGET RECOGNITION (AITR) SOFTWARE ONTO LEGACY ARMY COMBAT PLATFORMS. ADVANCE THE AITR PIPELINE TO TRL 7 AGAINST GROUND VECHICLE AND TARGET SETS USING HIGH-FIDELITY INFRARED IMAGERY.",
+    "category": "DEFENSE / AI",
+    "headline": "Army Awards $4.5M to Integrate Automatic Target Recognition onto Combat Platforms",
+    "what_it_buys": "High-TRL Automatic Target Recognition (AiTR) software integration on legacy Army combat platforms using infrared imagery.",
+    "why_it_matters": "Accelerates battlefield edge AI and autonomous targeting capabilities for armored combat vehicles.",
+    "signal_score": 93,
+    "x_post": "Army awards $4.5M to Covar LLC for advanced Automatic Target Recognition (AiTR) software integration on legacy combat platforms using high-fidelity IR imagery.",
+    "x_posted": false,
+    "published_utc": "2026-12-25 15:23 UTC"
+  },
+  {
     "slug": "htc71126ce132",
     "award_id": "HTC71126CE132",
     "internal_id": "CONT_AWD_HTC71126CE132_9700_-NONE-_-NONE-",

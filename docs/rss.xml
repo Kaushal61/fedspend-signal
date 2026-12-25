@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 20:00:59 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 15:23:38 +0000</lastBuildDate>
+    <item>
+      <title>$4.5M - Army Awards $4.5M to Integrate Automatic Target Recognition onto Combat Platforms</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w56kgu26ca016.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w56kgu26ca016.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>COVAR, LLC | Department of the Army - High-TRL Automatic Target Recognition (AiTR) software integration on legacy Army combat platforms using infrared imagery.</description>
+    </item>
     <item>
       <title>$5.7M - USTRANSCOM Awards $5.7M for Air Transport and Radar Range Surveillance</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/htc71126ce132.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70t03027c6120n001.html</guid>
       <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
       <description>COGNITION AI, INC. | Transportation Security Administration - Autonomous AI software engineering capabilities from Cognition AI (Devin product) supporting the counter-drone program.</description>
-    </item>
-    <item>
-      <title>$51.3M - Boeing Wins $51.3M Minuteman III Guidance System Repair Contract</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/fa821426fb020.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa821426fb020.html</guid>
-      <pubDate>Mon, 28 Sep 2026 12:00:00 +0000</pubDate>
-      <description>THE BOEING COMPANY | Department of the Air Force - Labor, materials, and essential maintenance for the Minuteman III intercontinental ballistic missile guidance system.</description>
     </item>
   </channel>
 </rss>
