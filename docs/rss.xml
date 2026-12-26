@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 09:24:33 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 15:23:34 +0000</lastBuildDate>
+    <item>
+      <title>$7.4M - Army awards $7.4M contract to build ICD705-compliant software facility</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w912bv26ca026.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w912bv26ca026.html</guid>
+      <pubDate>Sun, 01 Nov 2026 12:00:00 +0000</pubDate>
+      <description>TATITLEK UNIVERSAL SERVICES INC | Department of the Army - Renovation of 5,000 sq ft at Tinker AFB for a 76 SWEG B9001 SCIF supporting specialized software development.</description>
+    </item>
     <item>
       <title>$10.1M - HASEN GLOBAL, LLC. awarded $10.1M by Department of the Army</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/w50s8r26ca002.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70zs0727fpcni0003.html</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
       <description>WHITING-TURNER CONTRACTING COMPANY, THE | U.S. Coast Guard - An accelerated design-build contract for the U.S. Coast Guard Cyber Campus and facility upgrades.</description>
-    </item>
-    <item>
-      <title>$1.2M - NASA Funds Quantum Waveguide Infrared Photodetector SBIR Phase II</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0020.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0020.html</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 +0000</pubDate>
-      <description>EMODE, INC. | National Aeronautics and Space Administration - SBIR Phase II contract for quantum waveguide infrared photodetectors used in heterodyne spectroscopy.</description>
     </item>
   </channel>
 </rss>
