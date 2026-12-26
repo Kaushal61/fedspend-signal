@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 25 Dec 2026 19:55:36 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 09:24:33 +0000</lastBuildDate>
+    <item>
+      <title>$10.1M - HASEN GLOBAL, LLC. awarded $10.1M by Department of the Army</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w50s8r26ca002.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w50s8r26ca002.html</guid>
+      <pubDate>Mon, 02 Nov 2026 12:00:00 +0000</pubDate>
+      <description>HASEN GLOBAL, LLC. | Department of the Army - CONSTRUCTION - RENOVATE B403 FOR CYBERSPACE MISSION</description>
+    </item>
     <item>
       <title>$4.5M - TSA Awards $4.5M Counter-UAS Sensor Solution to Dedrone Defense</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/70t05027f6117n001.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80nssc27c0020.html</guid>
       <pubDate>Tue, 10 Nov 2026 12:00:00 +0000</pubDate>
       <description>EMODE, INC. | National Aeronautics and Space Administration - SBIR Phase II contract for quantum waveguide infrared photodetectors used in heterodyne spectroscopy.</description>
-    </item>
-    <item>
-      <title>$2.0M - Navy funds Intel Federal for Project PRONTO open-source 5G 3GPP network</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/n6600126p6219.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/n6600126p6219.html</guid>
-      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
-      <description>INTEL FEDERAL LLC | Department of the Navy - Further development of Project PRONTO software for rapid deployment of formally verified open-source 5G wireless networks.</description>
     </item>
   </channel>
 </rss>

@@ -60,24 +60,11 @@ footer { margin-top:48px; padding-top:18px; border-top:1px solid var(--border); 
     <p class="meta">Auto-compiled from the latest verified U.S. Treasury signals.</p>
     <section class="card">
       <div class="card-body">
-        <div class="pill">DAILY X REPLY-GUY SPRINT (2 MIN)</div>
-        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies (<span id="x-prog">0/5</span> Done)</h2>
-        <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://x.com/search?q=%28from%3ADefenseNews%20OR%20from%3ASpaceNews_Inc%20OR%20from%3ABreakingDefense%20OR%20from%3ADefenseOne%20OR%20from%3AGovConWire%29%20-filter%3Areplies%20-filter%3Aretweets&src=typed_query&f=live" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
-          <button class="btn btn-ghost" onclick="copyNextReply(this)">COPY NEXT UNDONE</button>
-          <button class="btn btn-ghost" onclick="resetReplies()">RESET</button>
-        </div>
-        <div class="box" id="x-card-1"><strong>REPLY #1 ($15.4M · 184/280 chars)</strong><pre id="x-reply-1" class="copy-box">Follow the money: U.S. Army just put $15.4M with PALANTIR USG INC for Palantir USG software licenses and integration for the Army Materiel Command Weapon System 360 analytics platform.</pre><div class="actions"><button class="btn btn-primary" onclick="copyBox('x-reply-1', this, true); markReply(1);">COPY #1</button><button class="btn btn-ghost" id="x-tick-1" onclick="toggleReply(1)">&#9744; MARK DONE</button></div></div><div class="box" id="x-card-2"><strong>REPLY #2 ($4.5M · 198/280 chars)</strong><pre id="x-reply-2" class="copy-box">New Treasury filing backs this up - COVAR, LLC landed $4.5M from U.S. Army (High-TRL Automatic Target Recognition (AiTR) software integration on legacy Army combat platforms using infrared imagery).</pre><div class="actions"><button class="btn btn-primary" onclick="copyBox('x-reply-2', this, true); markReply(2);">COPY #2</button><button class="btn btn-ghost" id="x-tick-2" onclick="toggleReply(2)">&#9744; MARK DONE</button></div></div><div class="box" id="x-card-3"><strong>REPLY #3 ($13.3M · 202/280 chars)</strong><pre id="x-reply-3" class="copy-box">$13.3M signal worth watching: U.S. Special Operations Command contracted BLUE TECH INC. on Cisco security infrastructure and Splunk 3.0 enterprise agreement licenses for U.S. Special Operations Command.</pre><div class="actions"><button class="btn btn-primary" onclick="copyBox('x-reply-3', this, true); markReply(3);">COPY #3</button><button class="btn btn-ghost" id="x-tick-3" onclick="toggleReply(3)">&#9744; MARK DONE</button></div></div><div class="box" id="x-card-4"><strong>REPLY #4 ($5.4M · 214/280 chars)</strong><pre id="x-reply-4" class="copy-box">Quietly signed: KRATOS UNMANNED AERIAL SYSTEMS, INC won $5.4M (U.S. Army) tied to Procurement of BQM-167 and MQM-178 unmanned aerial targets and spare parts for Army weapon system test events. Budget shift is real.</pre><div class="actions"><button class="btn btn-primary" onclick="copyBox('x-reply-4', this, true); markReply(4);">COPY #4</button><button class="btn btn-ghost" id="x-tick-4" onclick="toggleReply(4)">&#9744; MARK DONE</button></div></div><div class="box" id="x-card-5"><strong>REPLY #5 ($4.5M · 189/280 chars)</strong><pre id="x-reply-5" class="copy-box">Hard receipt from USASpending: TSA -&gt; DEDRONE DEFENSE LLC, $4.5M for Counter-unmanned aircraft systems sensor solution to detect unauthorized drone activity around transportation modalites.</pre><div class="actions"><button class="btn btn-primary" onclick="copyBox('x-reply-5', this, true); markReply(5);">COPY #5</button><button class="btn btn-ghost" id="x-tick-5" onclick="toggleReply(5)">&#9744; MARK DONE</button></div></div>
-      </div>
-    </section>
-    <section class="card">
-      <div class="card-body">
-        <div class="pill">CASH &amp; OUTREACH KIT (#2)</div>
-        <h2>Reddit Table, Pinned Gumroad &amp; Method B $99</h2>
+        <div class="pill">CASH &amp; OUTREACH KIT</div>
+        <h2>Reddit Table, Gumroad $19, Snov.io &amp; Method B $99</h2>
         <div class="box">
           <strong>REDDIT r/govcon TOP 5 TABLE + SOFT FOOTER</strong>
-          <pre id="reddit-post" class="copy-box">Top 5 Fresh $1M+ Federal Contracts This Week (Dec 25, 2026 - $43.1M total)
+          <pre id="reddit-post" class="copy-box">Top 5 Fresh $1M+ Federal Contracts This Week (Dec 26, 2026 - $43.1M total)
 
 | Amount | Agency | Contractor | What It Buys | Receipt |
 |---|---|---|---|---|
@@ -101,10 +88,19 @@ Pulled directly from the public USASpending API (no scraping paywalls). I compil
             <a class="btn btn-ghost" href="https://koushalmishra.gumroad.com/l/fedspend-top50-csv" target="_blank" rel="noopener">GUMROAD LIVE ↗</a>
           </div>
         </div>
+        
+        <div class="box">
+          <strong>ACTIVE AFFILIATE · SNOV.IO</strong>
+          <pre id="snov-link" class="copy-box">https://snov.io?fp_ref=kaushal-3de4f4</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('snov-link', this, true)">COPY SNOV LINK</button>
+            <a class="btn btn-ghost" href="https://snov.io?fp_ref=kaushal-3de4f4" target="_blank" rel="noopener">OPEN SNOV.IO ↗</a>
+          </div>
+        </div>
         <div class="box">
           <strong>TOP SIGNAL PROMO HOOK + SELF-REPLY</strong>
-          <pre id="promo-hook" class="copy-box">$4.5M just moved from TSA to DEDRONE DEFENSE LLC. Tracking federal awards manually eats hours in SAM.gov exports - I post daily USASpending receipts free here. DM your NAICS for a custom feed.</pre>
-          <pre id="promo-reply" class="copy-box">Full receipt ($4.5M): https://kaushal61.github.io/fedspend-signal/signals/70t05027f6117n001.html
+          <pre id="promo-hook" class="copy-box">$10.1M just moved from U.S. Army to HASEN GLOBAL, LLC.. Tracking federal awards manually eats hours in SAM.gov exports - I post daily USASpending receipts free here. DM your NAICS for a custom feed.</pre>
+          <pre id="promo-reply" class="copy-box">Full receipt ($10.1M): https://kaushal61.github.io/fedspend-signal/signals/w50s8r26ca002.html
 Weekly Top-50 roundup (free): https://fedspendsignal.beehiiv.com/</pre>
           <div class="actions">
             <button class="btn btn-primary" onclick="copyBox('promo-hook', this, true)">COPY PROMO</button>
@@ -184,26 +180,26 @@ Weekly Top-50 roundup (free): https://fedspendsignal.beehiiv.com/</pre>
         <h2>Ready-to-Post Copy (X &amp; Beehiiv Mobile)</h2>
         <div class="box">
           <strong>LATEST X / SOCIAL ALERT</strong>
-          <pre id="x-copy" class="copy-box">TSA awards $4.5M to Dedrone Defense for counter-UAS sensor solutions to secure controlled airspace around transportation hubs. #FedSpend
+          <pre id="x-copy" class="copy-box">$10.1M federal award: Department of the Army -&gt; HASEN GLOBAL, LLC.. CONSTRUCTION - RENOVATE B403 FOR CYBERSPACE MISSION
 
-Receipt: https://kaushal61.github.io/fedspend-signal/signals/70t05027f6117n001.html
+Receipt: https://kaushal61.github.io/fedspend-signal/signals/w50s8r26ca002.html
 
-#AI #DefenseTech #OSINT</pre>
+#Space #DefenseTech #OSINT</pre>
           <div class="actions">
             <button class="btn btn-primary" onclick="copyBox('x-copy', this, false)">COPY X POST</button>
-            <a class="btn btn-ghost" href="cards/70t05027f6117n001.png" download="70t05027f6117n001.png">DOWNLOAD CARD PNG ↓</a>
+            <a class="btn btn-ghost" href="cards/w50s8r26ca002.png" download="w50s8r26ca002.png">DOWNLOAD CARD PNG ↓</a>
           </div>
         </div>
         <div class="box">
           <strong>SUNDAY BEEHIIV TITLE (1-TAP)</strong>
-          <pre id="nl-title" class="copy-box">FedSpend Signal: $43.1M in Fresh U.S. Defense, Space &amp; AI Contracts (Dec 25, 2026)</pre>
+          <pre id="nl-title" class="copy-box">FedSpend Signal: $43.1M in Fresh U.S. Defense, Space &amp; AI Contracts (Dec 26, 2026)</pre>
           <div class="actions">
             <button class="btn btn-primary" onclick="copyBox('nl-title', this, true)">COPY TITLE</button>
           </div>
         </div>
         <div class="box amber">
           <strong>SUNDAY BEEHIIV HTML SNIPPET (SINGLE-LINE FOR MOBILE /html)</strong>
-          <pre id="nl-copy" class="copy-box">&lt;div style=&quot;font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;&quot;&gt;&lt;p style=&quot;font-size:15px;&quot;&gt;Top newly signed $1M+ U.S. Defense, Space, AI &amp;amp; Cyber contracts surfaced directly from official U.S. Treasury records (Dec 25, 2026). Zero fluff, only verified receipts.&lt;/p&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;DEFENSE / AI &amp;amp; DATA &amp;bull; $15.4M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;PALANTIR USG INC &amp;times; Department of the Army&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Palantir USG software licenses and integration for the Army Materiel Command Weapon System 360 analytics platform.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Deepens Army reliance on Palantir&amp;#x27;s data infrastructure for predictive maintenance and enterprise weapon systems tracking.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: W9124P26FA817 | Signed: 2026-09-30 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/w9124p26fa817.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;DEFENSE / AI &amp;bull; $4.5M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;COVAR, LLC &amp;times; Department of the Army&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; High-TRL Automatic Target Recognition (AiTR) software integration on legacy Army combat platforms using infrared imagery.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Accelerates battlefield edge AI and autonomous targeting capabilities for armored combat vehicles.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: W56KGU26CA016 | Signed: 2026-10-01 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/w56kgu26ca016.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;CYBER / SOCOM &amp;bull; $13.3M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;BLUE TECH INC. &amp;times; U.S. Special Operations Command&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Cisco security infrastructure and Splunk 3.0 enterprise agreement licenses for U.S. Special Operations Command.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Crucial telemetry and threat detection backbone for elite special operations networks operating in contested domains.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: H9240326FE149 | Signed: 2026-09-30 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/h9240326fe149.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;DEFENSE / WEAPONS TEST &amp;bull; $5.4M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;KRATOS UNMANNED AERIAL SYSTEMS, INC &amp;times; Department of the Army&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Procurement of BQM-167 and MQM-178 unmanned aerial targets and spare parts for Army weapon system test events.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Critical for validating missile defense and air warfare capabilities against realistic high-speed aerial threats.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: W900KK26FA162 | Signed: 2026-09-30 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/w900kk26fa162.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;COUNTER-DRONE / DHS &amp;bull; $4.5M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;DEDRONE DEFENSE LLC &amp;times; Transportation Security Administration&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Counter-unmanned aircraft systems sensor solution to detect unauthorized drone activity around transportation modalites.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Highlights escalating security concerns and airspace vulnerability tracking around civilian critical transit hubs.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: 70T05027F6117N001 | Signed: 2026-12-23 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/70t05027f6117n001.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;p style=&quot;margin-top:22px;font-size:14px;&quot;&gt;Explore every daily declassified receipt card in our live archive:&lt;br&gt;&lt;a href=&quot;https://kaushal61.github.io/fedspend-signal&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Live FedSpend Radar &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;div style=&quot;background:#0f1d2e;border:1px solid #10b981;border-radius:8px;padding:14px 16px;margin-top:18px;color:#f8fafc;&quot;&gt;&lt;p style=&quot;margin:0 0 6px 0;font-size:12px;font-weight:bold;color:#34d399;text-transform:uppercase;&quot;&gt;WEEKLY CSV LEAD PACK ($19)&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;color:#e2e8f0;&quot;&gt;Want all Top 50 recent $1M+ DoD, NASA, DHS &amp;amp; DOE contracts in a clean, filterable CSV with direct USAspending.gov links?&lt;/p&gt;&lt;a href=&quot;https://koushalmishra.gumroad.com/l/fedspend-top50-csv&quot; style=&quot;color:#10b981;font-weight:bold;text-decoration:none;&quot;&gt;Download the Latest Top 50 CSV Pack &amp;rarr;&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;</pre>
+          <pre id="nl-copy" class="copy-box">&lt;div style=&quot;font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;&quot;&gt;&lt;p style=&quot;font-size:15px;&quot;&gt;Top newly signed $1M+ U.S. Defense, Space, AI &amp;amp; Cyber contracts surfaced directly from official U.S. Treasury records (Dec 26, 2026). Zero fluff, only verified receipts.&lt;/p&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;DEFENSE / AI &amp;amp; DATA &amp;bull; $15.4M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;PALANTIR USG INC &amp;times; Department of the Army&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Palantir USG software licenses and integration for the Army Materiel Command Weapon System 360 analytics platform.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Deepens Army reliance on Palantir&amp;#x27;s data infrastructure for predictive maintenance and enterprise weapon systems tracking.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: W9124P26FA817 | Signed: 2026-09-30 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/w9124p26fa817.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;DEFENSE / AI &amp;bull; $4.5M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;COVAR, LLC &amp;times; Department of the Army&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; High-TRL Automatic Target Recognition (AiTR) software integration on legacy Army combat platforms using infrared imagery.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Accelerates battlefield edge AI and autonomous targeting capabilities for armored combat vehicles.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: W56KGU26CA016 | Signed: 2026-10-01 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/w56kgu26ca016.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;CYBER / SOCOM &amp;bull; $13.3M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;BLUE TECH INC. &amp;times; U.S. Special Operations Command&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Cisco security infrastructure and Splunk 3.0 enterprise agreement licenses for U.S. Special Operations Command.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Crucial telemetry and threat detection backbone for elite special operations networks operating in contested domains.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: H9240326FE149 | Signed: 2026-09-30 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/h9240326fe149.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;DEFENSE / WEAPONS TEST &amp;bull; $5.4M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;KRATOS UNMANNED AERIAL SYSTEMS, INC &amp;times; Department of the Army&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Procurement of BQM-167 and MQM-178 unmanned aerial targets and spare parts for Army weapon system test events.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Critical for validating missile defense and air warfare capabilities against realistic high-speed aerial threats.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: W900KK26FA162 | Signed: 2026-09-30 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/w900kk26fa162.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;border-left:4px solid #10B981;background:#F8FAFC;padding:14px 16px;margin:18px 0;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0;font-size:12px;font-weight:bold;color:#059669;text-transform:uppercase;&quot;&gt;COUNTER-DRONE / DHS &amp;bull; $4.5M&lt;/p&gt;&lt;h3 style=&quot;margin:6px 0 8px 0;font-size:17px;color:#070B12;&quot;&gt;DEDRONE DEFENSE LLC &amp;times; Transportation Security Administration&lt;/h3&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;What it buys:&lt;/strong&gt; Counter-unmanned aircraft systems sensor solution to detect unauthorized drone activity around transportation modalites.&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;&quot;&gt;&lt;strong&gt;Why it matters:&lt;/strong&gt; Highlights escalating security concerns and airspace vulnerability tracking around civilian critical transit hubs.&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:12px;color:#64748B;&quot;&gt;Award ID: 70T05027F6117N001 | Signed: 2026-12-23 | &lt;a href=&quot;https://kaushal61.github.io/fedspend-signal/signals/70t05027f6117n001.html&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Receipt &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;p style=&quot;margin-top:22px;font-size:14px;&quot;&gt;Explore every daily declassified receipt card in our live archive:&lt;br&gt;&lt;a href=&quot;https://kaushal61.github.io/fedspend-signal&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;View Live FedSpend Radar &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;div style=&quot;background:#F1F5F9;border-left:4px solid #F59E0B;padding:12px 14px;margin-top:14px;border-radius:6px;&quot;&gt;&lt;p style=&quot;margin:0 0 4px 0;font-size:11px;font-weight:bold;color:#B45309;text-transform:uppercase;&quot;&gt;GOVCON BD TOOL · SNOV.IO&lt;/p&gt;&lt;p style=&quot;margin:0;font-size:13px;color:#1E293B;&quot;&gt;Find verified contractor &amp;amp; buyer emails from any winning company domain in seconds. &lt;a href=&quot;https://snov.io?fp_ref=kaushal-3de4f4&quot; style=&quot;color:#059669;font-weight:bold;&quot;&gt;Check it out &amp;rarr;&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;&lt;div style=&quot;background:#0f1d2e;border:1px solid #10b981;border-radius:8px;padding:14px 16px;margin-top:18px;color:#f8fafc;&quot;&gt;&lt;p style=&quot;margin:0 0 6px 0;font-size:12px;font-weight:bold;color:#34d399;text-transform:uppercase;&quot;&gt;WEEKLY CSV LEAD PACK ($19)&lt;/p&gt;&lt;p style=&quot;margin:0 0 8px 0;font-size:14px;color:#e2e8f0;&quot;&gt;Want all Top 50 recent $1M+ DoD, NASA, DHS &amp;amp; DOE contracts in a clean, filterable CSV with direct USAspending.gov links?&lt;/p&gt;&lt;a href=&quot;https://koushalmishra.gumroad.com/l/fedspend-top50-csv&quot; style=&quot;color:#10b981;font-weight:bold;text-decoration:none;&quot;&gt;Download the Latest Top 50 CSV Pack &amp;rarr;&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;</pre>
           <div class="actions">
             <button class="btn btn-primary" onclick="copyBox('nl-copy', this, true)">COPY BEEHIIV HTML</button>
             <a class="btn btn-ghost" href="https://app.beehiiv.com/" target="_blank" rel="noopener">OPEN BEEHIIV ↗</a>
@@ -248,57 +244,6 @@ Receipt: https://kaushal61.github.io/fedspend-signal/signals/70t05027f6117n001.h
         done();
       }
     }
-    var nowD = new Date();
-    var xDay = nowD.getFullYear() + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2) + "-" + ("0" + nowD.getDate()).slice(-2);
-    var xKey = "fs_x_done_" + xDay;
-    function getDone() { try { return JSON.parse(localStorage.getItem(xKey) || "{}"); } catch(e) { return {}; } }
-    function paintDone() {
-      var d = getDone(), cnt = 0;
-      for (var i = 1; i <= 5; i++) {
-        var b = document.getElementById("x-tick-" + i);
-        var card = document.getElementById("x-card-" + i);
-        if (b) {
-          if (d[i]) { cnt++; b.innerText = "✓ DONE (UNDO)"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
-          else { b.innerText = "☐ MARK DONE"; b.style.borderColor = ""; b.style.color = ""; }
-        }
-        if (card) {
-          card.style.opacity = "1";
-          card.style.borderColor = d[i] ? "#10b981" : "";
-        }
-        var pre = document.getElementById("x-reply-" + i);
-        if (pre) pre.style.opacity = d[i] ? "0.55" : "1";
-      }
-      var p = document.getElementById("x-prog");
-      if (p) p.innerText = cnt + "/5";
-    }
-    function markReply(i) { var d = getDone(); d[i] = true; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
-    function toggleReply(i) { var d = getDone(); d[i] = !d[i]; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
-    function copyNextReply(btn) {
-      var d = getDone(), pick = 0;
-      for (var i = 1; i <= 5; i++) {
-        if (!d[i] && document.getElementById("x-reply-" + i)) { pick = i; break; }
-      }
-      if (!pick) {
-        if (btn) {
-          if (!btn.dataset.orig) btn.dataset.orig = btn.innerText;
-          btn.innerText = "ALL 5 DONE!";
-          clearTimeout(btn._t);
-          btn._t = setTimeout(function() { btn.innerText = btn.dataset.orig; }, 1600);
-        }
-        return;
-      }
-      copyBox("x-reply-" + pick, btn, true);
-      markReply(pick);
-      var card = document.getElementById("x-card-" + pick);
-      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    function resetReplies() {
-      try { localStorage.setItem(xKey, "{}"); } catch(e) {}
-      paintDone();
-    }
-    paintDone();
-    window.addEventListener("pageshow", paintDone);
-    document.addEventListener("DOMContentLoaded", paintDone);
     </script>
 </body>
 </html>
