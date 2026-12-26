@@ -1,14 +1,9 @@
-import base64
 import datetime
-import hashlib
 import html
 import json
 import os
 import re
-import sys
-import time
 import requests
-from cryptography.fernet import Fernet
 from PIL import Image, ImageDraw, ImageFont
 
 USASPENDING_URL = "https://api.usaspending.gov/api/v2/search/spending_by_award/"
@@ -17,23 +12,19 @@ SUBSCRIBE_URL = "https://fedspendsignal.beehiiv.com/subscribe"
 GUMROAD_URL = "https://koushalmishra.gumroad.com/l/fedspend-top50-csv"
 GSC_VERIFICATION = "RO61yxQ0YIZpVJYKlrSABD1hstE3EX-wQx9xTbqR4Tg"
 
-# Issue #3+ Affiliate / Sponsor slot (stays hidden until URL + text are set)
-AFFILIATE_LABEL = ""
-AFFILIATE_TEXT = ""
-AFFILIATE_URL = ""
+AFFILIATE_LABEL = "GOVCON BD TOOL · SNOV.IO"
+AFFILIATE_TEXT = "Find verified contractor & buyer emails from any winning company domain in seconds."
+AFFILIATE_URL = "https://snov.io?fp_ref=kaushal-3de4f4"
 
 DOCS_DIR = "docs"
 CARDS_DIR = os.path.join(DOCS_DIR, "cards")
 SIGNALS_DIR = os.path.join(DOCS_DIR, "signals")
 DATA_FILE = os.path.join(DOCS_DIR, "data.json")
-STATE_DIR = ".state"
-X_TOKEN_FILE = os.path.join(STATE_DIR, "x_token.enc")
 
 GEMINI_MODELS = [
     "gemini-2.5-flash",
     "gemini-3.0-flash",
     "gemini-3.5-flash-lite",
-    "gemini-2.5-flash",
 ]
 
 TECH_KEYWORDS = [
@@ -253,7 +244,6 @@ def fetch_candidates(seen_ids, recent_agencies=None):
             added += 1
         return added
 
-    # 1. Fresh scan across all target agencies
     for window_days in (45, 90, 180):
         cutoff_dt = today - datetime.timedelta(days=window_days)
         start_str = cutoff_dt.isoformat()
@@ -269,7 +259,6 @@ def fetch_candidates(seen_ids, recent_agencies=None):
         if len(candidates) >= 6:
             break
 
-    # 2. Dedicated Pentagon (DoD) scan bypassing official 90-day DoD reporting delay
     dod_cutoff = today - datetime.timedelta(days=135)
     dod_start = dod_cutoff.isoformat()
     print(f"Running dedicated Pentagon (DoD) scan from {dod_start} to {end_str}...")
@@ -286,7 +275,6 @@ def fetch_candidates(seen_ids, recent_agencies=None):
     except Exception as e:
         print(f"Dedicated DoD scan warning (continuing with main pool): {e}")
 
-    # 3. Balance agencies into top 30 so one agency never crowds out DoD/DHS/DOE/NASA
     buckets = {}
     for c in candidates:
         key = c["agency"].strip().lower()
@@ -315,10 +303,67 @@ def fetch_candidates(seen_ids, recent_agencies=None):
     return balanced
 
 
+def pick_signal_fallback(candidates, recent_agencies=None):
+    boring = ("janitorial", "catering", "furniture", "roof repair", "paving", "fuel delivery", "landscaping", "laundry")
+    last_agency = recent_agencies[0].strip().lower() if recent_agencies else ""
+    best_idx = 0
+    best_score = -1
+    for idx, c in enumerate(candidates):
+        desc_l = c.get("description", "").lower()
+        score = 0
+        if c.get("priority", 0) >= 2:
+            score += 20
+        if any(k in desc_l for k in TECH_KEYWORDS):
+            score += 25
+        if any(b in desc_l for b in boring):
+            score -= 30
+        if c.get("agency", "").strip().lower() != last_agency:
+            score += 10
+        amt = float(c.get("amount") or 0)
+        if amt >= 100_000_000:
+            score += 12
+        elif amt >= 25_000_000:
+            score += 8
+        elif amt >= 5_000_000:
+            score += 4
+        if score > best_score:
+            best_score = score
+            best_idx = idx
+    ch = candidates[best_idx]
+    ag = ch.get("sub_agency") or ch.get("agency") or "U.S. Gov"
+    ag_l = (ch.get("agency", "") + " " + ch.get("description", "")).lower()
+    if any(k in ag_l for k in ("space", "nasa", "satellite", "orbit")):
+        cat = "SPACE / TECH"
+    elif any(k in ag_l for k in ("cyber", "electronic warfare")):
+        cat = "CYBER / DEFENSE"
+    elif any(k in ag_l for k in ("autonomous", "drone", "robot", "artificial intelligence")):
+        cat = "AI / AUTONOMY"
+    else:
+        cat = "DEFENSE / TECH"
+    amt_str = format_usd(ch.get("amount", 0))
+    rec = one_line(ch.get("recipient", "Contractor"))
+    desc_clean = ascii_clean(one_line(ch.get("description", "")))
+    what_buys = desc_clean[:132].rsplit(" ", 1)[0] + "..." if len(desc_clean) > 135 else desc_clean
+    headline = f"{rec} awarded {amt_str} by {ag}"[:78]
+    why_matters = f"Verified {amt_str} {cat.lower()} award signals active federal spend in this sector."[:135]
+    x_post = f"{amt_str} federal award: {ag} -> {rec}. {what_buys[:90]}"[:200]
+    print(f"Pure-Python fallback selected idx={best_idx} ({ch.get('award_id')})")
+    return {
+        "selected_idx": best_idx,
+        "category": cat,
+        "headline": headline,
+        "what_it_buys": what_buys,
+        "why_it_matters": why_matters,
+        "signal_score": max(75, min(92, 72 + best_score // 4)),
+        "x_post": x_post,
+    }
+
+
 def pick_signal_with_gemini(candidates, recent_agencies=None):
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("GEMINI_API_KEY secret is missing.")
+        print("GEMINI_API_KEY secret missing; using pure-Python fallback.")
+        return pick_signal_fallback(candidates, recent_agencies=recent_agencies)
 
     compact_list = []
     for idx, c in enumerate(candidates):
@@ -388,7 +433,8 @@ Return ONLY valid JSON with these exact keys:
             last_error = f"{model}: {e}"
             print(f"Error with {model}: {e}")
 
-    raise RuntimeError(f"All Gemini models failed. Last error: {last_error}")
+    print(f"All Gemini models failed ({last_error}); using pure-Python fallback.")
+    return pick_signal_fallback(candidates, recent_agencies=recent_agencies)
 
 
 def load_font(path_candidates, size):
@@ -581,6 +627,31 @@ def newsletter_funnel_html():
     """
 
 
+def revenue_cta_html():
+    snov_block = ""
+    if AFFILIATE_URL.strip() and AFFILIATE_TEXT.strip():
+        lbl = html.escape(AFFILIATE_LABEL.strip() or "RECOMMENDED TOOL")
+        txt = html.escape(AFFILIATE_TEXT.strip())
+        url = html.escape(AFFILIATE_URL.strip())
+        snov_block = (
+            f'<div class="box amber"><strong>{lbl}</strong>{txt} '
+            f'<div class="actions"><a class="btn btn-ghost" href="{url}" target="_blank" rel="noopener">TRY SNOV.IO FREE ↗</a></div></div>'
+        )
+    return f"""
+    <section class="card">
+      <div class="card-body">
+        <div class="pill">GOVCON LEAD DATA &amp; TOOLS</div>
+        <h3>Weekly Top 50 Federal Contracts CSV Pack ($19)</h3>
+        <p class="meta">Filterable sheet of recent $1M+ DoD, NASA, DHS &amp; DOE awards with direct USAspending.gov links. Built for GovCon BD &amp; capture teams.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="{GUMROAD_URL}" target="_blank" rel="noopener">GET TOP 50 CSV ($19) ↗</a>
+        </div>
+        {snov_block}
+      </div>
+    </section>
+    """
+
+
 def build_digest_page(signals, base_url):
     top5 = sorted(signals[:14], key=lambda x: (x.get("signal_score", 0), x.get("amount", 0)), reverse=True)[:5]
     latest = signals[0] if signals else None
@@ -597,8 +668,6 @@ def build_digest_page(signals, base_url):
         download_btn = f'<a class="btn btn-ghost" href="cards/{latest["slug"]}.png" download="{latest["slug"]}.png">DOWNLOAD CARD PNG ↓</a>'
 
     from urllib.parse import quote
-    x_handles_query = "(from:DefenseNews OR from:SpaceNews_Inc OR from:BreakingDefense OR from:DefenseOne OR from:GovConWire) -filter:replies -filter:retweets"
-    x_search_url = f"https://x.com/search?q={quote(x_handles_query)}&src=typed_query&f=live"
     x_buyer_query = '("SAM.gov" OR "USASpending" OR "GovCon") (tracking OR scraping OR CSV OR spreadsheet OR pipeline OR subcontracting) -crypto -airdrop -filter:retweets lang:en'
     x_buyer_url = f"https://x.com/search?q={quote(x_buyer_query)}&src=typed_query&f=live"
 
@@ -625,42 +694,10 @@ def build_digest_page(signals, base_url):
         cut = txt[:limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-.(")
         return cut + "..."
 
-    reply_templates = [
-        lambda amt, ag, rec, buys: f"Follow the money: {ag} just put {amt} with {rec} for {buys}.",
-        lambda amt, ag, rec, buys: f"New Treasury filing backs this up - {rec} landed {amt} from {ag} ({buys}).",
-        lambda amt, ag, rec, buys: f"{amt} signal worth watching: {ag} contracted {rec} on {buys}.",
-        lambda amt, ag, rec, buys: f"Quietly signed: {rec} won {amt} ({ag}) tied to {buys}. Budget shift is real.",
-        lambda amt, ag, rec, buys: f"Hard receipt from USASpending: {ag} -> {rec}, {amt} for {buys}.",
-    ]
-    reply_boxes = []
-    for idx, s in enumerate(top5, 1):
-        amt = format_usd(s.get("amount", 0))
-        raw_ag = short_agency(s.get("sub_agency") or s.get("agency", "U.S. Gov"))
-        ag = raw_ag if len(raw_ag) <= 38 else raw_ag[:38].rsplit(" ", 1)[0].rstrip(" ,;:-(")
-        raw_rec = ascii_clean(one_line(s.get("recipient", "contractor")))
-        rec = raw_rec if len(raw_rec) <= 36 else raw_rec[:36].rsplit(" ", 1)[0].rstrip(" ,;:-(")
-        tmpl = reply_templates[(idx - 1) % 5]
-        room = max(70, 248 - len(tmpl(amt, ag, rec, "")))
-        raw_buys = ascii_clean(one_line(s.get("what_it_buys", s.get("headline", "")))).rstrip(".")
-        buys = raw_buys if len(raw_buys) <= room else raw_buys[:room].rsplit(" ", 1)[0].rstrip(" ,;:-(")
-        buys = re.sub(r"\s+(?:for|on|of|to|in|the|a|an|and|with|from)$", "", buys, flags=re.I)
-        if buys.count("(") > buys.count(")"):
-            buys = buys.rsplit("(", 1)[0].rstrip(" ,;:-")
-        r_text = cap_x(tmpl(amt, ag, rec, buys), 250)
-        rid = f"x-reply-{idx}"
-        reply_boxes.append(
-            f'<div class="box" id="x-card-{idx}"><strong>REPLY #{idx} ({html.escape(amt)} · {len(r_text)}/280 chars)</strong>'
-            f'<pre id="{rid}" class="copy-box">{html.escape(r_text)}</pre>'
-            f'<div class="actions">'
-            f'<button class="btn btn-primary" onclick="copyBox(\'{rid}\', this, true); markReply({idx});">COPY #{idx}</button>'
-            f'<button class="btn btn-ghost" id="x-tick-{idx}" onclick="toggleReply({idx})">&#9744; MARK DONE</button>'
-            f'</div></div>'
-        )
     today_label = datetime.date.today().strftime("%b %d, %Y")
     top5_total = format_usd(sum(float(s.get("amount", 0)) for s in top5))
     nl_title = f"FedSpend Signal: {top5_total} in Fresh U.S. Defense, Space & AI Contracts ({today_label})"
 
-    # Single-line inline-styled HTML for 1-tap Beehiiv /html paste on mobile (0 line breaks)
     html_parts = [
         '<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:600px;">',
         f'<p style="font-size:15px;">Top newly signed $1M+ U.S. Defense, Space, AI &amp; Cyber contracts surfaced directly from official U.S. Treasury records ({html.escape(today_label)}). Zero fluff, only verified receipts.</p>',
@@ -785,57 +822,6 @@ def build_digest_page(signals, base_url):
         done();
       }
     }
-    var nowD = new Date();
-    var xDay = nowD.getFullYear() + "-" + ("0" + (nowD.getMonth() + 1)).slice(-2) + "-" + ("0" + nowD.getDate()).slice(-2);
-    var xKey = "fs_x_done_" + xDay;
-    function getDone() { try { return JSON.parse(localStorage.getItem(xKey) || "{}"); } catch(e) { return {}; } }
-    function paintDone() {
-      var d = getDone(), cnt = 0;
-      for (var i = 1; i <= 5; i++) {
-        var b = document.getElementById("x-tick-" + i);
-        var card = document.getElementById("x-card-" + i);
-        if (b) {
-          if (d[i]) { cnt++; b.innerText = "✓ DONE (UNDO)"; b.style.borderColor = "#10b981"; b.style.color = "#10b981"; }
-          else { b.innerText = "☐ MARK DONE"; b.style.borderColor = ""; b.style.color = ""; }
-        }
-        if (card) {
-          card.style.opacity = "1";
-          card.style.borderColor = d[i] ? "#10b981" : "";
-        }
-        var pre = document.getElementById("x-reply-" + i);
-        if (pre) pre.style.opacity = d[i] ? "0.55" : "1";
-      }
-      var p = document.getElementById("x-prog");
-      if (p) p.innerText = cnt + "/5";
-    }
-    function markReply(i) { var d = getDone(); d[i] = true; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
-    function toggleReply(i) { var d = getDone(); d[i] = !d[i]; try { localStorage.setItem(xKey, JSON.stringify(d)); } catch(e) {} paintDone(); }
-    function copyNextReply(btn) {
-      var d = getDone(), pick = 0;
-      for (var i = 1; i <= 5; i++) {
-        if (!d[i] && document.getElementById("x-reply-" + i)) { pick = i; break; }
-      }
-      if (!pick) {
-        if (btn) {
-          if (!btn.dataset.orig) btn.dataset.orig = btn.innerText;
-          btn.innerText = "ALL 5 DONE!";
-          clearTimeout(btn._t);
-          btn._t = setTimeout(function() { btn.innerText = btn.dataset.orig; }, 1600);
-        }
-        return;
-      }
-      copyBox("x-reply-" + pick, btn, true);
-      markReply(pick);
-      var card = document.getElementById("x-card-" + pick);
-      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    function resetReplies() {
-      try { localStorage.setItem(xKey, "{}"); } catch(e) {}
-      paintDone();
-    }
-    paintDone();
-    window.addEventListener("pageshow", paintDone);
-    document.addEventListener("DOMContentLoaded", paintDone);
     """
 
     top_cards = []
@@ -850,6 +836,18 @@ def build_digest_page(signals, base_url):
             <div class="box amber"><strong>WHY IT MATTERS</strong>{html.escape(s['why_it_matters'])}</div>
           </div>
         </article>""")
+
+    snov_kit_html = ""
+    if AFFILIATE_URL.strip():
+        snov_kit_html = f"""
+        <div class="box">
+          <strong>ACTIVE AFFILIATE · SNOV.IO</strong>
+          <pre id="snov-link" class="copy-box">{html.escape(AFFILIATE_URL)}</pre>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="copyBox('snov-link', this, true)">COPY SNOV LINK</button>
+            <a class="btn btn-ghost" href="{html.escape(AFFILIATE_URL)}" target="_blank" rel="noopener">OPEN SNOV.IO ↗</a>
+          </div>
+        </div>"""
 
     digest_html = f"""<!doctype html>
 <html lang="en">
@@ -873,21 +871,8 @@ def build_digest_page(signals, base_url):
     <p class="meta">Auto-compiled from the latest verified U.S. Treasury signals.</p>
     <section class="card">
       <div class="card-body">
-        <div class="pill">DAILY X REPLY-GUY SPRINT (2 MIN)</div>
-        <h2>1-Tap Fresh Feed &amp; 5 Unique Replies (<span id="x-prog">0/5</span> Done)</h2>
-        <div class="box amber"><strong>REMINDER</strong>Switch to your FedSpend X account before posting.</div>
-        <div class="actions">
-          <a class="btn btn-primary" href="{x_search_url}" target="_blank" rel="noopener">OPEN 5-HANDLE LIVE FEED ↗</a>
-          <button class="btn btn-ghost" onclick="copyNextReply(this)">COPY NEXT UNDONE</button>
-          <button class="btn btn-ghost" onclick="resetReplies()">RESET</button>
-        </div>
-        {''.join(reply_boxes)}
-      </div>
-    </section>
-    <section class="card">
-      <div class="card-body">
-        <div class="pill">CASH &amp; OUTREACH KIT (#2)</div>
-        <h2>Reddit Table, Pinned Gumroad &amp; Method B $99</h2>
+        <div class="pill">CASH &amp; OUTREACH KIT</div>
+        <h2>Reddit Table, Gumroad $19, Snov.io &amp; Method B $99</h2>
         <div class="box">
           <strong>REDDIT r/govcon TOP 5 TABLE + SOFT FOOTER</strong>
           <pre id="reddit-post" class="copy-box">{html.escape(reddit_post)}</pre>
@@ -904,6 +889,7 @@ def build_digest_page(signals, base_url):
             <a class="btn btn-ghost" href="{GUMROAD_URL}" target="_blank" rel="noopener">GUMROAD LIVE ↗</a>
           </div>
         </div>
+        {snov_kit_html}
         <div class="box">
           <strong>TOP SIGNAL PROMO HOOK + SELF-REPLY</strong>
           <pre id="promo-hook" class="copy-box">{html.escape(promo_hook)}</pre>
@@ -1021,6 +1007,7 @@ def build_site(signals):
       </div>
     </article>
     {newsletter_funnel_html()}
+    {revenue_cta_html()}
     <footer>Automated public-domain intelligence sourced directly from U.S. Treasury api.usaspending.gov.</footer>
   </div>
 </body>
@@ -1075,6 +1062,7 @@ def build_site(signals):
       <div class="stat"><div class="stat-lbl">DATA SOURCE</div><div class="stat-val" style="font-size:1.05rem;padding-top:6px;">USASPENDING.GOV</div></div>
     </section>
     {newsletter_funnel_html()}
+    {revenue_cta_html()}
     {''.join(cards_html)}
     <footer>Autonomous Follow-The-Money Signal Engine · Public Domain U.S. Treasury Data</footer>
   </div>
@@ -1174,133 +1162,6 @@ def build_seo_files(signals, base_url):
         json.dump(status_data, f, indent=2)
 
 
-def get_fernet(client_secret):
-    key = base64.urlsafe_b64encode(hashlib.sha256(client_secret.encode("utf-8")).digest())
-    return Fernet(key)
-
-
-def load_refresh_token(client_secret):
-    if os.path.exists(X_TOKEN_FILE) and client_secret:
-        try:
-            with open(X_TOKEN_FILE, "rb") as f:
-                enc = f.read().strip()
-            data = json.loads(get_fernet(client_secret).decrypt(enc).decode("utf-8"))
-            rt = data.get("refresh_token", "").strip()
-            if rt:
-                return rt
-        except Exception as e:
-            print(f"Notice: could not read stored refresh token ({e}); falling back to secret.")
-    return os.environ.get("X_REFRESH_TOKEN", "").strip()
-
-
-def save_refresh_token(client_secret, refresh_token):
-    if not client_secret or not refresh_token:
-        return
-    os.makedirs(STATE_DIR, exist_ok=True)
-    payload = json.dumps({"refresh_token": refresh_token}).encode("utf-8")
-    enc = get_fernet(client_secret).encrypt(payload)
-    with open(X_TOKEN_FILE, "wb") as f:
-        f.write(enc)
-
-
-def get_x_access_token():
-    client_id = os.environ.get("X_CLIENT_ID", "").strip()
-    client_secret = os.environ.get("X_CLIENT_SECRET", "").strip()
-    refresh_token = load_refresh_token(client_secret)
-    fallback_access = os.environ.get("X_ACCESS_TOKEN", "").strip()
-
-    if client_id and refresh_token:
-        token_url = "https://api.x.com/2/oauth2/token"
-        headers = {"Content-Type": "application/x-www-form-urlencoded"}
-        attempts = []
-        if client_secret:
-            attempts.append(({"grant_type": "refresh_token", "refresh_token": refresh_token}, (client_id, client_secret)))
-        attempts.append(({"grant_type": "refresh_token", "refresh_token": refresh_token, "client_id": client_id}, None))
-
-        for form_data, auth_pair in attempts:
-            try:
-                resp = requests.post(token_url, data=form_data, headers=headers, auth=auth_pair, timeout=30)
-                if resp.status_code == 200:
-                    tok = resp.json()
-                    new_access = tok.get("access_token", "").strip()
-                    new_refresh = tok.get("refresh_token", "").strip()
-                    if new_refresh:
-                        save_refresh_token(client_secret, new_refresh)
-                        print("X OAuth 2.0 refresh succeeded & encrypted token state updated.")
-                    if new_access:
-                        return new_access
-                else:
-                    print(f"X token refresh attempt HTTP {resp.status_code}: {resp.text[:300]}")
-            except Exception as e:
-                print(f"X token refresh exception: {e}")
-
-    if fallback_access:
-        print("Using fallback X_ACCESS_TOKEN from secret.")
-        return fallback_access
-    return ""
-
-
-def wait_for_live_url(url, max_wait=90):
-    if not url or not url.startswith("http"):
-        return
-    print(f"Waiting for GitHub Pages to serve {url}...")
-    start = time.time()
-    while time.time() - start < max_wait:
-        try:
-            r = requests.get(url, timeout=10)
-            if r.status_code == 200:
-                print("Live signal page is reachable (HTTP 200). Pausing 5s for card crawler...")
-                time.sleep(5)
-                return
-        except Exception:
-            pass
-        time.sleep(8)
-    print("Proceeding to X post after propagation wait.")
-
-
-def post_latest_to_x():
-    archive = load_archive()
-    if not archive:
-        print("Archive empty; skipping X post.")
-        return
-
-    latest = archive[0]
-    if latest.get("x_posted"):
-        print(f"Latest signal {latest['award_id']} already posted to X.")
-        return
-
-    access_token = get_x_access_token()
-    if not access_token:
-        print("X credentials missing or unavailable; skipping X post.")
-        return
-
-    base_url = get_base_url()
-    signal_url = f"{base_url}/signals/{latest['slug']}.html" if base_url else NEWSLETTER_URL
-    wait_for_live_url(signal_url)
-
-    base_text = ascii_clean(
-        latest.get("x_post") or f"{format_usd(latest['amount'])} federal contract: {latest['headline']}"
-    )
-    if len(base_text) > 235:
-        base_text = base_text[:232].rstrip() + "..."
-    tweet_text = f"{base_text}\n\nReceipt: {signal_url}"
-
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-    }
-    resp = requests.post("https://api.x.com/2/tweets", headers=headers, json={"text": tweet_text}, timeout=30)
-    if resp.status_code in (200, 201):
-        tweet_id = resp.json().get("data", {}).get("id", "")
-        latest["x_posted"] = True
-        latest["x_tweet_id"] = tweet_id
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(archive, f, indent=2)
-        print(f"SUCCESS: Posted to X! Tweet ID: {tweet_id}")
-    else:
-        print(f"X_POST_ERROR HTTP {resp.status_code}: {resp.text[:500]}")
-
-
 def run_daily_build():
     os.makedirs(CARDS_DIR, exist_ok=True)
     os.makedirs(SIGNALS_DIR, exist_ok=True)
@@ -1341,7 +1202,6 @@ def run_daily_build():
         "why_it_matters": str(ai_pick.get("why_it_matters", "Notable federal defense and technology spending signal.")),
         "signal_score": max(70, min(99, int(ai_pick.get("signal_score", 88)))),
         "x_post": str(ai_pick.get("x_post", "")),
-        "x_posted": False,
         "published_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
 
@@ -1359,10 +1219,7 @@ def run_daily_build():
 
 
 def main():
-    if "--post-x" in sys.argv:
-        post_latest_to_x()
-    else:
-        run_daily_build()
+    run_daily_build()
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core
-          pip install --quiet requests pillow cryptography
+          pip install --quiet requests pillow
 
       - name: Run FedSpend Signal Engine
         env:

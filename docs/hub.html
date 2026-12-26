@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>FedSpend Hub v2.3</title>
+<title>FedSpend Hub v2.4</title>
 <style>
 body{margin:0;background:#070b12;color:#f8fafc;font-family:monospace;padding:12px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -30,7 +30,7 @@ textarea{width:100%;height:140px;resize:vertical}
 </head>
 <body>
 <div class="top">
-  <h2>FedSpend Hub v2.3 <span id="ver" class="sub"></span></h2>
+  <h2>FedSpend Hub v2.4 <span id="ver" class="sub"></span></h2>
   <button class="s mini" onclick="hardReload()">HARD RELOAD</button>
 </div>
 <div class="row">
@@ -56,6 +56,7 @@ textarea{width:100%;height:140px;resize:vertical}
   <button class="s" onclick="fails(1)">FAIL DETAILS</button>
   <button class="s" onclick="sig()">LATEST SIGNAL</button>
 </div>
+<button class="p" onclick="exportBundle()">EXPORT BUNDLE (.MD)</button>
 <div class="g3">
   <a class="b s" href="digest.html" onclick="this.href='digest.html?t='+Date.now()">DIGEST</a>
   <a class="b s" href="index.html" onclick="this.href='index.html?t='+Date.now()">RADAR</a>
@@ -123,6 +124,8 @@ const pushF=async()=>{const p=el("fp").value.trim(),c=el("fc").value;if(!p||!c){
 const parsePatches=txt=>{const lines=txt.replace(/\r\n/g,NL).replace(/\r/g,NL).split(NL);const out=[];let cur=null,md=null;for(const ln of lines){const t=ln.trim();if(t.startsWith("// @PATCH:")){cur={file:t.slice(10).trim(),find:[],rep:[]};md=null;continue;}if(!cur)continue;if(t==="// @FIND"){md="find";continue;}if(t==="// @REPLACE"){md="rep";continue;}if(t==="// @END:PATCH"){out.push({file:cur.file,find:cur.find.join(NL),rep:cur.rep.join(NL)});cur=null;md=null;continue;}if(md==="find")cur.find.push(ln);else if(md==="rep")cur.rep.push(ln);}return out;};
 const pasteApply=async()=>{try{if(!navigator.clipboard||!navigator.clipboard.readText){lg("Clipboard read unsupported — paste manually");return;}const t=await navigator.clipboard.readText();if(!t||!t.trim()){lg("Clipboard empty");return;}el("pt").value=t;lg("Pasted -> applying...");await applyPatch();}catch(e){lg("Clipboard blocked — paste manually & tap APPLY BOX");}};
 const applyPatch=async()=>{const txt=el("pt").value;if(!txt.trim()){lg("Patch box empty");return;}clrO();const list=parsePatches(txt);if(!list.length){lg("No valid // @PATCH block found");return;}const grp={};for(const p of list){if(!p.file){lg("Missing file name after @PATCH:");return;}if(!p.find){lg("Empty @FIND in "+p.file);return;}(grp[p.file]=grp[p.file]||[]).push(p);}for(const file of Object.keys(grp)){lg("1. Reading "+file+"...");const g=await rq("/contents/"+ep(file));if(g.s!==200||!g.d.content){lg("GET "+file+" ERR "+g.s+(g.d.message?" "+g.d.message:""));buzz(false);return;}let cur=ub(g.d.content).replace(/\r\n/g,NL);const edits=grp[file];for(let i=0;i<edits.length;i++){const e=edits[i],pos=cur.indexOf(e.find);if(pos<0){lg("MISMATCH #"+(i+1)+" in "+file+": "+e.find.slice(0,60).replace(/\n/g," / "));const kw=e.find.trim().split(/[\s(=]+/)[0];const ls=cur.split(NL);const hit=ls.findIndex(v=>kw&&v.includes(kw));if(hit>=0){lg("--- Context near "+kw+" ---");for(let j=Math.max(0,hit-2);j<Math.min(ls.length,hit+14);j++)lg((j+1)+":"+ls[j]);}buzz(false);return;}if(cur.indexOf(e.find,pos+1)>=0){lg("DUPLICATE #"+(i+1)+" (>1 match) in "+file+" — aborted");buzz(false);return;}cur=cur.slice(0,pos)+e.rep+cur.slice(pos+e.find.length);lg("Matched #"+(i+1)+"/"+edits.length+" OK");}lg("2. Pushing "+file+"...");const pu=await rq("/contents/"+ep(file),{method:"PUT",body:JSON.stringify({message:"Auto-patch "+file+" ("+edits.length+" edits)",content:b64(cur),sha:g.d.sha})});lg("PUT "+file+"="+pu.s+(pu.d.commit?" "+pu.d.commit.sha.slice(0,7):"")+(pu.d.message?" "+pu.d.message:""));if(pu.s!==200&&pu.s!==201){buzz(false);return;}if(file==="engine.py"&&repo().endsWith("/fedspend-signal")&&pu.d.commit&&pu.d.commit.sha){const csha=pu.d.commit.sha;lg("3. Auto-waiting for Python Compile Gate...");let done=false;for(let k=0;k<24;k++){await waitTick(5,"CI check #"+(k+1)+"/24");const rn=await rq("/actions/runs?per_page=10");const pc=(rn.d.workflow_runs||[]).find(x=>x.head_sha===csha&&/compile/i.test(x.name));if(pc&&pc.status==="completed"){lg("PY_COMPILE="+pc.conclusion);done=true;if(pc.conclusion==="success"){const dis=await rq("/actions/workflows/"+WF+"/dispatches",{method:"POST",body:JSON.stringify({ref:"main"})});lg("DAILY DISPATCH="+dis.s);await waitTick(12,"Starting Daily Engine");await runs();buzz(true);el("ts").textContent="DONE: CI green & Daily Engine triggered";}else{await fails();buzz(false);el("ts").textContent="FAILED: Check FAIL DETAILS";}break;}}if(!done){lg("CI still running — tap CHECK RUNS");el("ts").textContent="CI still running";buzz(false);}}else if(file==="docs/hub.html"&&repo().endsWith("/fedspend-signal")&&pu.d.commit&&pu.d.commit.sha){el("pt").value="";await waitPages(pu.d.commit.sha);return;}else{buzz(true);el("ts").textContent="DONE: "+file+" pushed";}}el("pt").value="";};
+const rqRepo=async(rp,u)=>{if(!T())return{s:0,d:{}};const r=await fetch("https://api.github.com/repos/"+rp+u,{headers:hd()});return{s:r.status,d:await r.json().catch(()=>({}))};};
+const exportBundle=async()=>{if(!T()){lg("PAT missing — save token first");buzz(false);return;}clrO();lg("Building bundle...");const targets=[["Kaushal61/fedspend-vault","vault.md"],["Kaushal61/fedspend-signal","engine.py"],["Kaushal61/fedspend-signal","post_bsky.py"],["Kaushal61/fedspend-signal",".github/workflows/daily_signal.yml"],["Kaushal61/fedspend-signal",".github/workflows/py_compile.yml"],["Kaushal61/fedspend-signal","docs/build_status.json"]];const parts=["# FEDSPEND SIGNAL BUNDLE ("+new Date().toISOString().slice(0,16)+"Z)"];let ok=0;for(const[rp,p]of targets){lg("Fetching "+rp+"/"+p+"...");const r=await rqRepo(rp,"/contents/"+ep(p));if(r.s===200&&r.d.content){parts.push("\n---\n## "+rp+" :: "+p+"\n````\n"+ub(r.d.content)+"\n````");ok++;}else{lg("SKIP "+p+" ("+r.s+")");}}if(!ok){lg("No files fetched");buzz(false);return;}const fn="fedspend_bundle_"+new Date().toISOString().slice(0,10)+".md";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([parts.join("\n")],{type:"text/markdown;charset=utf-8"}));a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);lg("DONE: Downloaded "+fn+" ("+ok+" files)");buzz(true);};
 const sr=localStorage.getItem("fs_repo");if(sr&&[...el("rp").options].some(o=>o.value===sr))el("rp").value=sr;st();if(T())runs();
 </script>
 </body>

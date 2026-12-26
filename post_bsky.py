@@ -37,7 +37,6 @@ def main():
         print(f"Already posted {latest['award_id']} to Bluesky.")
         return
 
-    # 1. Login via AT Protocol (100% free)
     s_resp = requests.post(
         "https://bsky.social/xrpc/com.atproto.server.createSession",
         json={"identifier": handle, "password": password},
@@ -56,7 +55,6 @@ def main():
             pds = svc["serviceEndpoint"].rstrip("/")
             break
 
-    # 2. Upload Receipt Card PNG
     card_path = os.path.join("docs", "cards", f"{latest['slug']}.png")
     embed = None
     if os.path.exists(card_path):
@@ -80,7 +78,6 @@ def main():
         else:
             print(f"Image upload warning HTTP {u_resp.status_code}: {u_resp.text[:200]}")
 
-    # 3. Build post text (strict <= 300 chars) + clickable link & hashtag facets
     base_url = get_base_url()
     signal_url = f"{base_url}/signals/{latest['slug']}.html" if base_url else NEWSLETTER_URL
     blob_txt = f"{latest.get('category', '')} {latest.get('agency', '')} {latest.get('headline', '')}".lower()
