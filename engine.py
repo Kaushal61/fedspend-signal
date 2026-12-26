@@ -1161,6 +1161,23 @@ def build_seo_files(signals, base_url):
     with open(os.path.join(DOCS_DIR, "build_status.json"), "w", encoding="utf-8") as f:
         json.dump(status_data, f, indent=2)
 
+    if base_url:
+        idx_key = "e4b7c9d2a1f84e60b3c5d7a9e2f1048b"
+        with open(os.path.join(DOCS_DIR, f"{idx_key}.txt"), "w", encoding="utf-8") as f:
+            f.write(idx_key)
+        try:
+            host = base_url.replace("https://", "").split("/")[0]
+            urls = [f"{root_url}/", f"{root_url}/digest.html"]
+            if latest and latest.get("slug"):
+                urls.append(f"{root_url}/signals/{latest['slug']}.html")
+            requests.post(
+                "https://api.indexnow.org/indexnow",
+                json={"host": host, "key": idx_key, "keyLocation": f"{root_url}/{idx_key}.txt", "urlList": urls},
+                timeout=10,
+            )
+        except Exception:
+            pass
+
 
 def run_daily_build():
     os.makedirs(CARDS_DIR, exist_ok=True)
