@@ -1,5 +1,23 @@
 [
   {
+    "slug": "fa875026fb013",
+    "award_id": "FA875026FB013",
+    "internal_id": "CONT_AWD_FA875026FB013_9700_FA875021D1100_9700",
+    "recipient": "BOOZ ALLEN HAMILTON INC",
+    "amount": 23542472.0,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Air Force",
+    "start_date": "2026-09-30",
+    "description": "THIS EFFORT AIMS TO PROCURE OPERATIONAL PROTOTYPES SUCH AS THE SMALL UNMANNED AIR DEFENSE SYSTEM (SUADS) TO EVALUATE AND REPEAT AS NEEDED TO PROVIDE EFFICIENT/AUTOMATED COMMAND AND CONTROL (C2), RADIO FREQUENCY (RF) AND INTERCEPTOR TECHNOLOGIES.",
+    "category": "PENTAGON / AUTONOMY",
+    "headline": "Air Force Awards Booz Allen $23.5M for Small Unmanned Air Defense Systems",
+    "what_it_buys": "Operational prototypes of small unmanned air defense systems for automated C2, RF, and interceptor technologies.",
+    "why_it_matters": "Expands counter-UAS capabilities and autonomous command architecture for contested tactical environments.",
+    "signal_score": 93,
+    "x_post": "US Air Force awards Booz Allen Hamilton $23.5M for operational prototypes of small unmanned air defense systems (SUADS) to evaluate automated C2 and interceptor tech.",
+    "published_utc": "2026-12-26 18:55 UTC"
+  },
+  {
     "slug": "w912bv26ca026",
     "award_id": "W912BV26CA026",
     "internal_id": "CONT_AWD_W912BV26CA026_9700_-NONE-_-NONE-",

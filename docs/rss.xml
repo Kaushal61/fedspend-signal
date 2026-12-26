@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 15:23:34 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 18:55:13 +0000</lastBuildDate>
+    <item>
+      <title>$23.5M - Air Force Awards Booz Allen $23.5M for Small Unmanned Air Defense Systems</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/fa875026fb013.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa875026fb013.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>BOOZ ALLEN HAMILTON INC | Department of the Air Force - Operational prototypes of small unmanned air defense systems for automated C2, RF, and interceptor technologies.</description>
+    </item>
     <item>
       <title>$7.4M - Army awards $7.4M contract to build ICD705-compliant software facility</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/w912bv26ca026.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000015.html</guid>
       <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
       <description>THUNDERCAT TECHNOLOGY, LLC | U.S. Citizenship and Immigration Services - Procurement of Sayari Graph analyst application licenses for the Fraud Detection and National Security Directorate.</description>
-    </item>
-    <item>
-      <title>$200.0M - USCG Invests $200M in Accelerated Design-Build for Cyber Campus</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/70zs0727fpcni0003.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70zs0727fpcni0003.html</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
-      <description>WHITING-TURNER CONTRACTING COMPANY, THE | U.S. Coast Guard - An accelerated design-build contract for the U.S. Coast Guard Cyber Campus and facility upgrades.</description>
     </item>
   </channel>
 </rss>
