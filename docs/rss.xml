@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 15:23:45 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 18:54:47 +0000</lastBuildDate>
+    <item>
+      <title>$9.3M - All.Space Secures $9.3M Navy Deal for Hydra Terminals</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/n0003926fb096.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/n0003926fb096.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>ALL.SPACE NETWORKS, INC. | Department of the Navy - Procurement of All.Space Hydra advanced multi-network communication terminals for the Department of the Navy.</description>
+    </item>
     <item>
       <title>$12.6M - Air Force awards $12.6M for tactical landing systems for Ukraine</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/fa823226fb299.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0003.html</guid>
       <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
       <description>GROUND CONTROL ROBOTICS, INC. | National Aeronautics and Space Administration - Concept study and prototype development for the SCUTL-S slithering centipede-like terradynamic locomotor for space.</description>
-    </item>
-    <item>
-      <title>$3.4M - DHS Deploys Enterprise Continuous Evaluation User Analytics</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/70rda127fr0000003.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70rda127fr0000003.html</guid>
-      <pubDate>Wed, 09 Dec 2026 12:00:00 +0000</pubDate>
-      <description>GOVERNMENT ACQUISITIONS LLC | Office of Procurement Operations - $3.4M for enterprise continuous evaluation user and entity behavior analytics software.</description>
     </item>
   </channel>
 </rss>

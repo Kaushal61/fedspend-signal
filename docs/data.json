@@ -1,5 +1,23 @@
 [
   {
+    "slug": "n0003926fb096",
+    "award_id": "N0003926FB096",
+    "internal_id": "CONT_AWD_N0003926FB096_9700_47QTCA25D00AH_4732",
+    "recipient": "ALL.SPACE NETWORKS, INC.",
+    "amount": 9283089.75,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Navy",
+    "start_date": "2026-09-30",
+    "description": "ALL.SPACE HYDRA TERMINALS",
+    "category": "DEFENSE / SPACE",
+    "headline": "All.Space Secures $9.3M Navy Deal for Hydra Terminals",
+    "what_it_buys": "Procurement of All.Space Hydra advanced multi-network communication terminals for the Department of the Navy.",
+    "why_it_matters": "Hydra terminals provide simultaneous multi-orbit satellite connectivity, a crucial edge capability for contested maritime theaters.",
+    "signal_score": 92,
+    "x_post": "Navy awards All.Space Networks $9.3M for advanced Hydra terminals on Sep 30, 2026. Delivers simultaneous multi-orbit satcom for contested maritime ops.",
+    "published_utc": "2026-12-27 18:54 UTC"
+  },
+  {
     "slug": "fa823226fb299",
     "award_id": "FA823226FB299",
     "internal_id": "CONT_AWD_FA823226FB299_9700_FA823226DB010_9700",
