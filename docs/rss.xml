@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 18:55:13 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 15:23:45 +0000</lastBuildDate>
+    <item>
+      <title>$12.6M - Air Force awards $12.6M for tactical landing systems for Ukraine</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/fa823226fb299.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/fa823226fb299.html</guid>
+      <pubDate>Wed, 30 Sep 2026 12:00:00 +0000</pubDate>
+      <description>ADVANCED NAVIGATION &amp; POSITIONING CORPORATION | Department of the Air Force - Procurement of TT-ILS tactical instrument landing systems and ancillary equipment and services on behalf of Ukraine.</description>
+    </item>
     <item>
       <title>$23.5M - Air Force Awards Booz Allen $23.5M for Small Unmanned Air Defense Systems</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/fa875026fb013.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70rda127fr0000003.html</guid>
       <pubDate>Wed, 09 Dec 2026 12:00:00 +0000</pubDate>
       <description>GOVERNMENT ACQUISITIONS LLC | Office of Procurement Operations - $3.4M for enterprise continuous evaluation user and entity behavior analytics software.</description>
-    </item>
-    <item>
-      <title>$1.4M - USCIS Awards $1.4M for Sayari Graph Analyst Application</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000015.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/70sbur27f00000015.html</guid>
-      <pubDate>Tue, 15 Dec 2026 12:00:00 +0000</pubDate>
-      <description>THUNDERCAT TECHNOLOGY, LLC | U.S. Citizenship and Immigration Services - Procurement of Sayari Graph analyst application licenses for the Fraud Detection and National Security Directorate.</description>
     </item>
   </channel>
 </rss>
