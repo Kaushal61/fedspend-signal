@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 28 Dec 2026 15:24:17 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 23:51:31 +0000</lastBuildDate>
+    <item>
+      <title>$195.0M - Raytheon/Lockheed JV Wins $195M Javelin CLU Production Contract</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w31p4q26fa037.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w31p4q26fa037.html</guid>
+      <pubDate>Thu, 01 Oct 2026 12:00:00 +0000</pubDate>
+      <description>RAYTHEON/LOCKHEED MARTIN JAVELIN JV | Department of the Army - 900 Lightweight Command Launch Units (LWCLU) with a ramp capacity up to 1,200 units for the US Army.</description>
+    </item>
     <item>
       <title>$3.1M - Army Awards Skydio $3.1M for International UAS Hardware &amp; Services</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/w58rgz26fa015.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80msfc27p0001.html</guid>
       <pubDate>Sun, 15 Nov 2026 12:00:00 +0000</pubDate>
       <description>CONCURRENT REAL-TIME, INC. | National Aeronautics and Space Administration - 20 IT software and rackmount packages including Nightstar tools, iHawk systems, and RedHawk Linux maintenance for MPCV labs.</description>
-    </item>
-    <item>
-      <title>$1.5M - NASA Funds Mars Autonomous Roboball Concept Study</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0007.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0007.html</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
-      <description>AEGIS AEROSPACE INC | National Aeronautics and Space Administration - Track B concept study, hardware development, physical testing, and system demonstration for the MARBL mobility platform.</description>
     </item>
   </channel>
 </rss>
