@@ -5,7 +5,14 @@
     <link>https://kaushal61.github.io/fedspend-signal</link>
     <description>Daily U.S. Defense, Space, Cyber and AI federal contract receipts from USASpending.gov.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 27 Dec 2026 18:54:47 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 28 Dec 2026 15:24:17 +0000</lastBuildDate>
+    <item>
+      <title>$3.1M - Army Awards Skydio $3.1M for International UAS Hardware &amp; Services</title>
+      <link>https://kaushal61.github.io/fedspend-signal/signals/w58rgz26fa015.html</link>
+      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/w58rgz26fa015.html</guid>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+      <description>SKYDIO, INC | Department of the Army - Uncrewed aircraft systems hardware and services to support building partner capacity in Tajikistan.</description>
+    </item>
     <item>
       <title>$9.3M - All.Space Secures $9.3M Navy Deal for Hydra Terminals</title>
       <link>https://kaushal61.github.io/fedspend-signal/signals/n0003926fb096.html</link>
@@ -173,13 +180,6 @@
       <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0007.html</guid>
       <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
       <description>AEGIS AEROSPACE INC | National Aeronautics and Space Administration - Track B concept study, hardware development, physical testing, and system demonstration for the MARBL mobility platform.</description>
-    </item>
-    <item>
-      <title>$3.0M - NASA Funds Slithering Centipede-Like Space Rover Prototype</title>
-      <link>https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0003.html</link>
-      <guid isPermaLink="true">https://kaushal61.github.io/fedspend-signal/signals/80hqtr27c0003.html</guid>
-      <pubDate>Fri, 18 Dec 2026 12:00:00 +0000</pubDate>
-      <description>GROUND CONTROL ROBOTICS, INC. | National Aeronautics and Space Administration - Concept study and prototype development for the SCUTL-S slithering centipede-like terradynamic locomotor for space.</description>
     </item>
   </channel>
 </rss>
