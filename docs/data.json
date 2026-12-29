@@ -1,5 +1,23 @@
 [
   {
+    "slug": "w5170126ca229",
+    "award_id": "W5170126CA229",
+    "internal_id": "CONT_AWD_W5170126CA229_9700_-NONE-_-NONE-",
+    "recipient": "ARETE ASSOCIATES",
+    "amount": 1999847.07,
+    "agency": "Department of Defense",
+    "sub_agency": "Department of the Army",
+    "start_date": "2026-10-05",
+    "description": "SMALL BUSINESS INNOVATIVE RESEARCH, SEQUENTIAL PH II; TOPIC A214-047, HEIGHT OF BURST SCORING THROUGH MACHINE LEARNING. DIRECT TO PH II CONTRACT NUMBER, W51701-22-C-0030.",
+    "category": "DEFENSE / AI",
+    "headline": "Army Awards Machine Learning Contract for Height of Burst Scoring",
+    "what_it_buys": "Small Business Innovation Research Phase II contract for height of burst scoring using machine learning algorithms.",
+    "why_it_matters": "Advances precision targeting and munitions analytics by integrating machine learning into tactical scoring systems.",
+    "signal_score": 92,
+    "x_post": "The US Army awarded a $2.0M SBIR Phase II contract to Aret\u00e9 Associates for machine learning-based height of burst scoring technology.",
+    "published_utc": "2026-12-29 15:23 UTC"
+  },
+  {
     "slug": "w31p4q26fa037",
     "award_id": "W31P4Q26FA037",
     "internal_id": "CONT_AWD_W31P4Q26FA037_9700_W31P4Q23D0014_9700",
